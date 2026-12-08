@@ -120,6 +120,7 @@ html[data-theme="dark"] .tab.active{background:var(--accent);color:#fff;}
 html[data-theme="dark"] header{background:var(--board);}
 .print-page::after{content:var(--genDate,"");display:block;margin-top:.4rem;font-size:.72rem;color:var(--slate);}
 .examList{width:100%;border-collapse:collapse;}
+.examList tbody.exEntry>tr:first-child>td{border-top:2px solid var(--gridStrong);}
 .examList th,.examList td{border:1px solid var(--line);padding:.25rem .35rem;text-align:left;vertical-align:top;}
 .examRegister .sig{min-width:6rem;}
 .examRegister td{height:1.9rem;}
@@ -235,9 +236,12 @@ select,input{font-family:Helvetica,Arial,sans-serif;padding:.3rem;border:1px sol
   .print-page .breakcell .vert{font-size:.58rem;}
   .printGridRow{display:flex;flex-wrap:nowrap;gap:.5rem;align-items:stretch;}
   .print-page .legend.footnote,.printSubjCol .legend.footnote{display:block !important;font-size:6.5px !important;line-height:1.2;}
-  .print-page .examList{font-size:9px;}
-  .print-page .examList.compact{font-size:8.5px;}
-  .print-page .examList th,.print-page .examList td{padding:.1rem .25rem;}
+  .print-page .examList{font-size:var(--listFont,12px);}
+  .print-page .examList.compact{font-size:calc(var(--listFont,12px) - 1px);}
+  .print-page .examList th,.print-page .examList td{padding:.2rem .35rem;}
+  .print-page.listPage{page-break-inside:auto !important;break-inside:auto !important;}
+  .examList thead{display:table-header-group;}
+  .examList tr,.examList tbody.exEntry{page-break-inside:avoid;break-inside:avoid;}
   .print-page.onepage{page-break-inside:avoid;}
   .examRegister tr{page-break-inside:avoid;}
   .previewExtra{display:none !important;}
@@ -627,6 +631,9 @@ select,input{font-family:Helvetica,Arial,sans-serif;padding:.3rem;border:1px sol
         <tr data-k="head"><td style="text-align:left;">Page headings (class, teacher, subject…)</td><td><select class="psAlign"><option value="left">Left align</option><option value="center">Centre</option><option value="right">Right align</option></select></td><td style="text-align:center;"><input type="checkbox" class="psUL" style="width:auto;"></td></tr>
         <tr data-k="date"><td style="text-align:left;">"Timetable generated" line</td><td><select class="psAlign"><option value="left">Left align</option><option value="center">Centre</option><option value="right">Right align</option></select></td><td style="text-align:center;"><input type="checkbox" class="psUL" style="width:auto;"></td></tr>
       </table>
+      <div class="row" style="margin-top:.6rem;">
+        <label>Text size in printed exam lists and registers<select id="listSizeSelect"><option value="normal">Normal</option><option value="large">Large</option><option value="xlarge">Extra large</option></select></label>
+      </div>
     </div>
     <div class="settingsBlock">
       <h3>Appearance</h3>
@@ -1285,7 +1292,7 @@ let examSubjectSupervisor={}; // subject -> supervisor name
 let examAvoidSameSubject=true;
 let examSubjectGroup={};      // subject -> '' (auto) | 'core' | 'elective' | 'g:<option group>'
 let classGeneratedAt=0, examGeneratedAt=0;
-let schoolLogo='', academicYear='', academicTerm='', theme='auto';
+let schoolLogo='', academicYear='', academicTerm='', theme='auto', printListSize='large';
 let printStyle={school:{align:'left',underline:false},term:{align:'left',underline:false},head:{align:'left',underline:false},date:{align:'left',underline:false}};
 let examPerInvigilator=0;     // candidates per invigilator (0 = one invigilator per room)
 let classShortNames={};
@@ -1701,6 +1708,8 @@ function applySettings(){
     const st=printStyle[k]||{align:'left',underline:false}, a=al[st.align]||al.left;
     r.setProperty('--'+k+'Align',a[0]); r.setProperty('--'+k+'Justify',a[1]); r.setProperty('--'+k+'UL',st.underline?'underline':'none');
   });
+  r.setProperty('--listFont',({normal:'10px',large:'12px',xlarge:'14px'})[printListSize]||'12px');
+  const lsel=document.getElementById('listSizeSelect'); if(lsel&&lsel.value!==printListSize) lsel.value=printListSize;
   const title=(schoolName.trim()||'Timetable')+' — Timetable Generator';
   const t=document.getElementById('appTitle'); if(t) t.textContent=title; document.title=title;
   const hl=document.getElementById('headerLogo'); if(hl){ if(schoolLogo){ hl.src=schoolLogo; hl.hidden=false; } else { hl.hidden=true; hl.removeAttribute('src'); } }
@@ -1725,6 +1734,7 @@ document.querySelectorAll('#printStyleTable tr[data-k]').forEach(tr=>{
   tr.querySelector('.psAlign').addEventListener('change',e=>{ printStyle[k].align=e.target.value; applySettings(); scheduleSave(); });
   tr.querySelector('.psUL').addEventListener('change',e=>{ printStyle[k].underline=e.target.checked; applySettings(); scheduleSave(); });
 });
+document.getElementById('listSizeSelect').addEventListener('change',e=>{ printListSize=e.target.value; applySettings(); scheduleSave(); });
 document.getElementById('themeSelect').addEventListener('change',e=>{ theme=e.target.value; applySettings(); scheduleSave(); });
 document.getElementById('themeToggleBtn').addEventListener('click',()=>{
   const isDark=document.documentElement.getAttribute('data-theme')==='dark';
@@ -3671,7 +3681,7 @@ function masterGridPrintPages(view){
   return chunkMasterPages('Master Grid — '+(names[view]||view), ents, view, 16);
 }
 function buildOverviewPrintPages(view){
-  const pg=(h,title)=>`<div class="print-page">${/<h2[ >]/.test(h)?h:'<h2>'+title+'</h2>'+h}</div>`;
+  const pg=(h,title)=>`<div class="print-page listPage">${/<h2[ >]/.test(h)?h:'<h2>'+title+'</h2>'+h}</div>`;
   return [pg(ovStatsSection(),'Summary'), ...masterGridPrintPages(view), pg(ovUnplacedSection(),'Lessons not placed'), pg(ovClassesSection(),'Classes'), pg(ovTeachersSection(),'Teachers'), pg(ovSubjectsSection(),'Subjects'), pg(ovRoomsSection(),'Rooms'), pg(ovExamSection(),'Exams')].join('');
 }
 function buildOverviewHTML(view){
@@ -4292,14 +4302,22 @@ function roomsAndInvigText(s){
 function examFlatRows(rows){
   const sorted=rows.slice().sort((a,b)=>slotParts(a.slotId).key.localeCompare(slotParts(b.slotId).key));
   const multi=multiEventView();
-  return '<table class="examList"><tr>'+(multi?'<th>Exam</th>':'')+'<th>Date</th><th>Time &amp; session</th><th>Subject</th><th>Form</th><th>Candidates</th><th>Room: invigilator</th><th>Supervisor</th></tr>'+
-    sorted.map(s=>{
-      const exam=exams.find(e=>e.id===s.examId), p=slotParts(s.slotId), sv=supervisorFor(s);
-      return `<tr>${multi?`<td>${escText(s.eventName||'')}</td>`:''}<td>${p.date}</td><td>${p.session}${p.time?' · '+p.time:''}</td><td>${exam.subject}</td><td>${exam.form}</td><td>${examCandidatesTotal(s)}</td><td>${roomsAndInvigText(s)}</td><td>${sv.name||'—'}</td></tr>`;
-    }).join('')+'</table>';
+  const head='<thead><tr>'+(multi?'<th>Exam</th>':'')+'<th>Date</th><th>Time &amp; session</th><th>Subject</th><th>Form</th><th>Candidates</th><th>Room</th><th>Invigilators</th><th>Supervisor</th></tr></thead>';
+  const body=sorted.map(s=>{
+    const exam=exams.find(e=>e.id===s.examId), p=slotParts(s.slotId), sv=supervisorFor(s);
+    const rs=s.roomAssignments.length?s.roomAssignments:[null], n=rs.length, span=n>1?` rowspan="${n}"`:'';
+    const trs=rs.map((ra,i)=>{
+      const names=ra?s.invigilators.filter(x=>x.roomId===ra.roomId).map(x=>x.name||'—'):[];
+      const lead=i===0?`${multi?`<td${span}>${escText(s.eventName||'')}</td>`:''}<td${span}>${p.date}</td><td${span}>${p.session}${p.time?'<br>'+p.time:''}</td><td${span}><b>${exam.subject}</b></td><td${span}>${exam.form}</td><td${span}>${examCandidatesTotal(s)}</td>`:'';
+      const tail=i===0?`<td${span}>${sv.name?escText(sv.name):'—'}</td>`:'';
+      return `<tr>${lead}<td>${ra?escText(roomName(ra.roomId))+' ('+ra.studentCount+')':'—'}</td><td>${names.length?names.map(escText).join('<br>'):'—'}</td>${tail}</tr>`;
+    }).join('');
+    return `<tbody class="exEntry">${trs}</tbody>`;
+  }).join('');
+  return `<table class="examList">${head}${body}</table>`;
 }
 function examListPage(title, rows, note){
-  return `<div class="print-page"><h2>${title}</h2>${rows.length?examFlatRows(rows):'<p>No exam papers.</p>'}${note?`<p class="legend">${note}</p>`:''}</div>`;
+  return `<div class="print-page listPage"><h2>${title}</h2>${rows.length?examFlatRows(rows):'<p>No exam papers.</p>'}${note?`<p class="legend">${note}</p>`:''}</div>`;
 }
 function personDuties(name){
   const duties=[];
@@ -4343,7 +4361,7 @@ function buildExamRegister(){
       });
     });
   });
-  return `<div class="print-page"><h2>Exam Timetable — Summary Register</h2>
+  return `<div class="print-page listPage"><h2>Exam Timetable — Summary Register</h2>
     <table class="examList examRegister"><thead><tr>${multi?'<th>Exam</th>':''}<th>Date</th><th>Time &amp; session</th><th>Subject</th><th>Form</th><th>Room</th><th>Candidates</th><th>Invigilator</th><th class="sig">Invigilator's signature</th><th>Supervisor</th><th class="sig">Supervisor's signature</th><th>Present</th><th>Late</th><th>Absent</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 }
 document.getElementById('printExam').addEventListener('click',()=>{
@@ -4448,7 +4466,7 @@ function collectState(){
     nextCurriculumId, nextRoomId, nextBlockId,
     subjectRoster, subjectShortNames, subjectExaminable, teacherShortNames,
     classGroups, nextGroupId, hideBlockLabelsOnPrint, cohortRoster, schoolName, departments,
-    examCandidates, examSubjectSupervisor, examAvoidSameSubject, examSubjectGroup, examPerInvigilator, classShortNames, classGeneratedAt, examGeneratedAt, colorSlots, schoolLogo, academicYear, academicTerm, theme, printStyle, examModel:2
+    examCandidates, examSubjectSupervisor, examAvoidSameSubject, examSubjectGroup, examPerInvigilator, classShortNames, classGeneratedAt, examGeneratedAt, colorSlots, schoolLogo, academicYear, academicTerm, theme, printListSize, printStyle, examModel:2
   };
 }
 let saveTimer=null;
@@ -4496,7 +4514,7 @@ function applyState(st){
   examSubjectGroup=st.examSubjectGroup||{};
   classGeneratedAt=Number(st.classGeneratedAt)||0;
   colorSlots=(st.colorSlots&&st.colorSlots.c)?st.colorSlots:{c:{},s:{}};
-  schoolLogo=st.schoolLogo||''; academicYear=st.academicYear||''; academicTerm=st.academicTerm||''; theme=st.theme||'auto';
+  schoolLogo=st.schoolLogo||''; academicYear=st.academicYear||''; academicTerm=st.academicTerm||''; theme=st.theme||'auto'; printListSize=st.printListSize||'large';
   if(st.printStyle) printStyle=Object.assign({},printStyle,st.printStyle);
   examGeneratedAt=Number(st.examGeneratedAt)||0;
   classShortNames=st.classShortNames||{};
