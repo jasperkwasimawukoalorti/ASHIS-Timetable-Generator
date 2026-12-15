@@ -119,6 +119,7 @@ html[data-theme="dark"] th[style*="background"],html[data-theme="dark"] td[style
 html[data-theme="dark"] .tab.active{background:var(--accent);color:#fff;}
 html[data-theme="dark"] header{background:var(--board);}
 .print-page::after{content:var(--genDate,"");display:block;margin-top:.4rem;font-size:.72rem;color:var(--slate);}
+.examGridTable{width:100%;}
 .examList{width:100%;border-collapse:collapse;}
 .examList tbody.exEntry>tr:first-child>td{border-top:2px solid var(--gridStrong);}
 .examList th,.examList td{border:1px solid var(--line);padding:.25rem .35rem;text-align:left;vertical-align:top;}
@@ -129,7 +130,7 @@ html[data-theme="dark"] header{background:var(--board);}
 .examRegister thead{display:table-header-group;}
 .printGridRow{display:flex;flex-wrap:wrap;gap:.6rem;align-items:stretch;}
 .printGridCol{flex:1 1 420px;min-width:0;}
-.printSubjCol{flex:0 0 15rem;width:15rem;max-width:100%;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:.8rem;}
+.printSubjCol{flex:0 0 15rem;width:15rem;max-width:100%;min-width:0;display:flex;flex-direction:column;justify-content:flex-start;gap:.8rem;}
 .subjTotal table{border-collapse:collapse;}
 .subjTotal th,.subjTotal td{border:1px solid var(--line);padding:.2rem .4rem;text-align:left;}
 .subjTotal tr:first-child th,.subjTotal tr:first-child td{border-top:2px solid var(--ink);}
@@ -213,59 +214,71 @@ select,input{font-family:Helvetica,Arial,sans-serif;padding:.3rem;border:1px sol
   body{background:var(--surface);}
   .panel{display:none !important;}
   #printArea{display:block !important;}
-  .print-page{page-break-after:always;page-break-inside:avoid;font-size:9px;}
-  .print-page::after{font-size:7px;margin-top:.2rem;}
+  .print-page{page-break-after:always;break-after:page;font-size:11px;}
+  .print-page::after{font-size:9.5px;margin-top:.3rem;}
   .lhSchool{font-size:1.1rem !important;}
   .lhLogo{height:1.9rem !important;}
-  .lhTerm{font-size:.7rem !important;}
+  .lhTerm{font-size:.8rem !important;}
   html[data-theme="dark"]{--ink:#1c2321;--paper:#fff;--line:#d8d3c4;--slate:#5a6a64;--chalk:#f0ede2;--board:#22302b;--surface:#fff;--gridLine:#a7a293;--gridStrong:#3a403d;color-scheme:light;}
   .print-page:last-child{page-break-after:auto;}
   .print-page h2{font-size:1rem;margin:.2rem 0 .3rem;}
-  .print-page table{font-size:8px;}
-  .print-page table td,.print-page table th{padding:.12rem .25rem;}
+  .print-page table{font-size:10px;}
+  .print-page table td,.print-page table th{padding:.16rem .3rem;}
   .cell{padding:.12rem;min-height:1.6rem;}
-  .cell small{font-size:.62rem;}
+  .cell small{font-size:.68rem;}
   .masterwrap{overflow:visible;border:none;}
-  .master th,.master td{font-size:6px;}
+  .master th,.master td{font-size:8px;}
   .master .rowhead{position:static;}
   .mcell,.cell,.tcell,.breakcell,td,th{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
   .cell{border:2px solid #fff !important;box-sizing:border-box !important;background-clip:padding-box !important;}
   td[colspan]{border:1px solid var(--line) !important;}
   td[colspan] .cell{margin:1px !important;}
   .print-page .breakcell{width:.9rem;max-width:.9rem;padding:0 !important;}
-  .print-page .breakcell .vert{font-size:.58rem;}
+  .print-page .breakcell .vert{font-size:.68rem;}
   .printGridRow{display:flex;flex-wrap:nowrap;gap:.5rem;align-items:stretch;}
-  .print-page .legend.footnote,.printSubjCol .legend.footnote{display:block !important;font-size:6.5px !important;line-height:1.2;}
+  .print-page .legend.footnote,.printSubjCol .legend.footnote{display:block !important;font-size:9.5px !important;line-height:1.25;}
   .print-page .examList{font-size:var(--listFont,12px);}
   .print-page .examList.compact{font-size:calc(var(--listFont,12px) - 1px);}
   .print-page .examList th,.print-page .examList td{padding:.2rem .35rem;}
   .print-page.listPage{page-break-inside:auto !important;break-inside:auto !important;}
-  .examList thead{display:table-header-group;}
+  .examList thead,.classgrid thead,.teachgrid thead,.examGridTable thead,.master thead{display:table-header-group;}
   .examList tr,.examList tbody.exEntry{page-break-inside:avoid;break-inside:avoid;}
   .print-page.onepage{page-break-inside:avoid;}
+  .cell,.tcell{break-inside:avoid;page-break-inside:avoid;}
+  .printGridRow.stackPrint{display:block !important;}
+  .printGridRow.stackPrint .printSubjCol{width:100% !important;max-width:100% !important;flex:none !important;display:block !important;margin-top:.7rem;}
+  .printGridRow.stackPrint .printGridCol{width:100% !important;}
+  .examGridTable th:first-child{width:17%;}
+  .examGridTable th,.examGridTable th small,.examGridTable th b{font-size:10.5px;}
+  .examCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.3rem;}
+  .examCards .cell{margin:0 !important;padding:.25rem .4rem !important;font-size:10.5px;}
+  .examCards .cell small{font-size:10px;}
+  .roomLines{column-count:2;column-gap:.6rem;}
+  .roomLines small{display:block;break-inside:avoid;}
   .examRegister tr{page-break-inside:avoid;}
   .previewExtra{display:none !important;}
-  .print-page .teachgrid td{min-width:0;height:auto;font-size:7px;padding:1px;}
+  .print-page .teachgrid td{min-width:0;height:auto;font-size:10px;padding:2px;}
   .print-page .tcell{padding:.1rem;}
-  .print-page .tcell b{font-size:.6rem;}
-  .print-page .tcell small{font-size:.52rem;}
-  .print-page .printSubjCol h3{font-size:.7rem !important;}
+  .print-page .tcell b{font-size:.72rem;}
+  .print-page .tcell small{font-size:.66rem;}
+  .print-page .printSubjCol h3{font-size:.9rem !important;}
   .printGridCol{flex:1 1 auto;min-width:0;}
   .printGridCol table{width:100%;}
   .printSubjCol{flex:0 0 auto;}
-  .printSubjCol table{font-size:6.5px;line-height:1.15;}
-  .printSubjCol table td,.printSubjCol table th{padding:.04rem .15rem;}
+  .printSubjCol table{font-size:10px;line-height:1.2;}
+  .printSubjCol table td,.printSubjCol table th{padding:.1rem .25rem;}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
   .printGridCol{flex:1 1 0 !important;min-width:0;}
   .printGridCol table{width:100% !important;table-layout:fixed;}
-  .printSubjCol{flex:0 0 21% !important;width:21% !important;max-width:21% !important;}
-  .printGridCol .cell,.printGridCol .tcell{word-break:break-word;overflow-wrap:anywhere;}
+  .printSubjCol{flex:0 0 20% !important;width:20% !important;max-width:20% !important;}
+  .printGridCol .cell,.printGridCol .tcell{word-break:normal;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;}
+  .print-page th small,.print-page th br+*{font-size:9px;}
   .unTray,.unSuggest{display:none !important;}
   .screenOnly{display:none !important;}
   .printOnly{display:flex !important;flex:1;flex-direction:column;}
-  .subjBox{font-size:7px;}
-  .subjBoxHead{min-height:1.75rem;padding:.2rem .35rem;font-size:8px;}
-  .subjRow{padding:.08rem .35rem;}
+  .subjBox{font-size:10px;}
+  .subjBoxHead{min-height:1.9rem;padding:.2rem .4rem;font-size:11px;}
+  .subjRow{padding:.14rem .4rem;}
 }
 </style>
 </head>
@@ -964,6 +977,31 @@ function withEvent(ev, fn){
   examSlots=ev.slots||[]; examResult=ev.result; examGeneratedAt=ev.generatedAt||0; examLayoutEvent=ev;
   try{ return fn(); } finally{ examSlots=sv.slots; examResult=sv.result; examGeneratedAt=sv.gen; examLayoutEvent=sv.lay; }
 }
+// ---- one invigilator per room: when several papers share a room in a session, the invigilator(s) of the paper
+// with the MOST candidates in that room look after all of them (the others are marked shared)
+function consolidateRoomInvigilators(schedule, slotId){
+  const here=schedule.filter(x=>x.slotId===slotId), byRoom={};
+  here.forEach(x=>x.roomAssignments.forEach(ra=>{ (byRoom[ra.roomId]=byRoom[ra.roomId]||[]).push({x,ra}); }));
+  Object.keys(byRoom).forEach(k=>{
+    const rid=Number(k), list=byRoom[k];
+    list.forEach(({x})=>x.invigilators.forEach(iv=>{ if(iv.roomId===rid) delete iv.shared; }));
+    if(list.length<2) return;
+    list.sort((a,b)=>b.ra.studentCount-a.ra.studentCount);
+    const names=list[0].x.invigilators.filter(iv=>iv.roomId===rid);
+    list.slice(1).forEach(({x})=>{
+      const subj=(exams.find(e=>e.id===x.examId)||{}).subject;
+      const allowed=names.length>0&&names.every(iv=>iv.name&&!curriculum.some(c=>c.subject===subj&&c.teacher_name===iv.name));
+      if(!allowed) return;
+      x.invigilators=x.invigilators.filter(iv=>iv.roomId!==rid).concat(names.map(iv=>({roomId:rid,name:iv.name,status:iv.status||'',shared:true})));
+    });
+  });
+}
+function reconsolidate(){ if(!examResult) return; [...arguments].forEach(id=>consolidateRoomInvigilators(examResult.schedule,id)); }
+function sharedPrimaryOf(s,iv){
+  const list=(examResult?examResult.schedule:[]).filter(x=>x!==s&&x.slotId===s.slotId);
+  for(const x of list){ if(x.invigilators.some(i=>!i.shared&&i.roomId===iv.roomId&&i.name===iv.name)){ const e=exams.find(q=>q.id===x.examId); return e?e.subject+' ('+e.form+')':''; } }
+  return '';
+}
 function generateExamTimetable({exams,studentSubjects,slots,rooms,invigilators,candidates={},subjectTeachers={},avoidSameSubject=true,subjectSupervisors={},perInvigilator=0,external={},slotKeys=[]}){
   const sizes=examSizes(exams,studentSubjects,candidates);
   const adj=buildConflictGraph(exams,studentSubjects,avoidSameSubject,subjectSupervisors);
@@ -971,22 +1009,41 @@ function generateExamTimetable({exams,studentSubjects,slots,rooms,invigilators,c
   exams.forEach(e=>{ const set=new Set(); slots.forEach((sl,i)=>{ const x=external[slotKeys[i]]; if(x&&(x.forms.has(e.form)||(avoidSameSubject&&x.subjects.has(e.subject))||(subjectSupervisors[e.subject]&&x.people.has(subjectSupervisors[e.subject])))) set.add(i); }); if(set.size) forbidden[e.id]=set; });
   const n=slots.length;
   // what each session still has free (seats already used by other schedules at overlapping times are taken off)
-  const st=slots.map((sl,i)=>{ const x=external[slotKeys[i]]; const free={}; rooms.forEach(r=>{ free[r.id]=Math.max(0,r.capacity-((x&&x.rooms[r.id])||0)); }); return {free,busy:new Set(x?x.people:[])}; });
+  const st=slots.map((sl,i)=>{ const x=external[slotKeys[i]]; const free={}; rooms.forEach(r=>{ free[r.id]=Math.max(0,r.capacity-((x&&x.rooms[r.id])||0)); }); return {free,busy:new Set(x?x.people:[]),holders:{}}; });
   const load={}, placedSlot={}, schedule=[], unscheduled=[];
   const order=exams.slice().sort((a,b)=>(adj[b.id].size-adj[a.id].size)||(sizes[b.id]-sizes[a.id])||(a.id-b.id));
   const allocate=(size,free)=>{ let remaining=size; const out=[]; for(const r of rooms){ if(remaining<=0) break; const f=free[r.id]; if(f<=0) continue; const take=Math.min(remaining,f); out.push({roomId:r.id,studentCount:take}); remaining-=take; } return remaining>0?null:out; };
-  const pickPeople=(alloc,i,exam)=>{
-    const banned=subjectTeachers[exam.subject]||new Set(), taken=new Set(), picks=[];
-    for(const ra of alloc){
-      const need=perInvigilator>0?Math.max(1,Math.ceil(ra.studentCount/perInvigilator)):1;
-      for(let k=0;k<need;k++){
-        const eligible=invigilators.filter(t=>!st[i].busy.has(t.name)&&!taken.has(t.name)&&!(t.unavailableSlotIds||[]).includes(slots[i].id)&&!banned.has(t.name));
-        eligible.sort((a,b)=>((b.roomId===ra.roomId)-(a.roomId===ra.roomId))||((load[a.name]||0)-(load[b.name]||0)));
-        const pk=eligible[0];
-        if(pk){ taken.add(pk.name); picks.push({roomId:ra.roomId,name:pk.name,status:''}); } else picks.push({roomId:ra.roomId,name:null,status:''});
-      }
+  const needFor=count=>perInvigilator>0?Math.max(1,Math.ceil(count/perInvigilator)):1;
+  const bannedFor=subject=>subjectTeachers[subject]||new Set();
+  const pickRoom=(ra,i,exam,taken)=>{
+    const banned=bannedFor(exam.subject), out=[];
+    for(let k=0;k<needFor(ra.studentCount);k++){
+      const el=invigilators.filter(t=>!st[i].busy.has(t.name)&&!taken.has(t.name)&&!(t.unavailableSlotIds||[]).includes(slots[i].id)&&!banned.has(t.name));
+      el.sort((a,b)=>((b.roomId===ra.roomId)-(a.roomId===ra.roomId))||((load[a.name]||0)-(load[b.name]||0)));
+      const pk=el[0];
+      if(pk){ taken.add(pk.name); out.push({roomId:ra.roomId,name:pk.name,status:''}); } else out.push({roomId:ra.roomId,name:null,status:''});
     }
-    return picks;
+    return out;
+  };
+  // A room that already holds another paper in this session keeps ONE set of invigilators: the paper with the most
+  // candidates in that room decides, the others share them — unless that would put a teacher on their own subject.
+  const plan=(alloc,i,exam)=>{
+    const taken=new Set(), picks=[], converts=[];
+    for(const ra of alloc){
+      const h=st[i].holders[ra.roomId];
+      if(h){
+        const hn=h.names.filter(Boolean), banned=bannedFor(exam.subject);
+        if(ra.studentCount<=h.count && hn.length===h.names.length && hn.every(nm=>!banned.has(nm))){ hn.forEach(nm=>picks.push({roomId:ra.roomId,name:nm,status:'',shared:true})); continue; }
+        if(ra.studentCount>h.count){
+          const fresh=pickRoom(ra,i,exam,taken), holderSubj=exams.find(e=>e.id===h.entry.examId).subject;
+          picks.push(...fresh);
+          if(fresh.every(f=>f.name&&!bannedFor(holderSubj).has(f.name))) converts.push({roomId:ra.roomId,h,names:fresh.map(f=>f.name)});
+          continue;
+        }
+      }
+      picks.push(...pickRoom(ra,i,exam,taken));
+    }
+    return {picks,converts};
   };
   for(const exam of order){
     const sup=subjectSupervisors[exam.subject]||null;
@@ -999,9 +1056,9 @@ function generateExamTimetable({exams,studentSubjects,slots,rooms,invigilators,c
         if(strict) conflictFree++;
         const alloc=allocate(sizes[exam.id],st[i].free);
         if(!alloc){ if(strict) bestFree=Math.max(bestFree,Object.values(st[i].free).reduce((a,b)=>a+b,0)); continue; }
-        const picks=pickPeople(alloc,i,exam);
-        if(strict&&picks.some(pk=>!pk.name)) continue;
-        chosen={i,alloc,picks}; break;
+        const pl=plan(alloc,i,exam);
+        if(strict&&pl.picks.some(pk=>!pk.name)) continue;
+        chosen={i,alloc,picks:pl.picks,converts:pl.converts}; break;
       }
       if(chosen) break;
     }
@@ -1010,14 +1067,22 @@ function generateExamTimetable({exams,studentSubjects,slots,rooms,invigilators,c
       else unscheduled.push({examId:exam.id,reason:'Not enough room capacity',detail:`needs ${sizes[exam.id]} seats, but at most ${bestFree} are free in any session where it can go — add rooms or halls`});
       continue;
     }
-    const {i,alloc,picks}=chosen;
+    const {i,alloc,picks,converts}=chosen;
+    const entry={examId:exam.id,slotId:slots[i].id,roomAssignments:alloc,invigilators:picks,_i:i,_size:sizes[exam.id]};
     alloc.forEach(r=>{ st[i].free[r.roomId]-=r.studentCount; });
-    picks.forEach(pk=>{ if(pk.name){ st[i].busy.add(pk.name); load[pk.name]=(load[pk.name]||0)+1; } });
+    picks.forEach(pk=>{ if(pk.name&&!pk.shared){ st[i].busy.add(pk.name); load[pk.name]=(load[pk.name]||0)+1; } });
+    converts.forEach(c=>{
+      const old=c.h.entry;
+      old.invigilators=old.invigilators.filter(iv=>iv.roomId!==c.roomId).concat(c.names.map(nm=>({roomId:c.roomId,name:nm,status:'',shared:true})));
+      c.h.names.forEach(nm=>{ if(nm){ st[i].busy.delete(nm); load[nm]=Math.max(0,(load[nm]||0)-1); } });
+    });
+    alloc.forEach(r=>{ if(!st[i].holders[r.roomId]||converts.some(c=>c.roomId===r.roomId)) st[i].holders[r.roomId]={entry,count:r.studentCount,names:picks.filter(x=>x.roomId===r.roomId).map(x=>x.name)}; });
     if(sup) st[i].busy.add(sup);
     placedSlot[exam.id]=i;
-    schedule.push({examId:exam.id,slotId:slots[i].id,roomAssignments:alloc,invigilators:picks,_i:i,_size:sizes[exam.id]});
+    schedule.push(entry);
   }
   schedule.sort((a,b)=>(a._i-b._i)||(b._size-a._size)); schedule.forEach(x=>{ delete x._i; delete x._size; });
+  [...new Set(schedule.map(x=>x.slotId))].forEach(id=>consolidateRoomInvigilators(schedule,id));
   return {schedule,unscheduled};
 }
 function examSizes(exams,ss,candidates){
@@ -1337,7 +1402,8 @@ document.addEventListener('change',e=>{
   } else if(e.target.matches('.invigAttSelect')){
     const entry=examResult && examResult.schedule.find(x=>x.examId===Number(e.target.dataset.examid)&&x.slotId===Number(e.target.dataset.slot));
     const inv=entry && entry.invigilators[Number(e.target.dataset.ii)];
-    if(inv){ inv.status=e.target.value; e.target.className='invigAttSelect att-'+(inv.status||'none'); }
+    if(inv){ inv.status=e.target.value; e.target.className='invigAttSelect att-'+(inv.status||'none');
+      examResult.schedule.filter(x=>x!==entry&&x.slotId===entry.slotId).forEach(x=>x.invigilators.forEach(i=>{ if(i.roomId===inv.roomId&&i.name&&i.name===inv.name) i.status=inv.status; })); }
   }
 });
 
@@ -2668,7 +2734,7 @@ function buildGridTableCore(placements, classesOpt, printMode){
   const cols=allColumns();
   const attr=v=>String(v).replace(/"/g,'&quot;');
   const showClassCol=classes.length>1;
-  let html='<table class="classgrid"><tr><th>Day</th>'+(showClassCol?'<th>Class</th>':'')+cols.map(col=>`<th>${col.label}<br><small>${col.start||''}${col.end?'–'+col.end:''}</small></th>`).join('')+'</tr>';
+  let html='<table class="classgrid"><thead><tr><th>Day</th>'+(showClassCol?'<th>Class</th>':'')+cols.map(col=>`<th>${col.label}<br><small>${col.start||''}${col.end?'–'+col.end:''}</small></th>`).join('')+'</tr></thead>';
   for(let d=0; d<5; d++){
     classes.forEach((cls,ci)=>{
       html+=`<tr class="${ci===0?'daystartrow':''}">`;
@@ -3526,6 +3592,7 @@ function placeUnscheduledExam(examId, slotId){
   const chk=examPlacementCheck(examId,slotId); if(!chk.ok) return chk;
   examResult.schedule.push({examId,slotId,roomAssignments:chk.alloc,invigilators:chk.picks});
   examResult.unscheduled=examResult.unscheduled.filter(u=>u.examId!==examId);
+  reconsolidate(slotId);
   return {ok:true,warn:chk.warn};
 }
 function examSlotOptions(examId){
@@ -3791,19 +3858,62 @@ function openPreview(title, htmlFn, rawPrint){
     <div class="actions"><button class="run" onclick="printPreview()">Print</button>
     <button class="secondary" onclick="closeModal()">Close</button></div>`, true);
 }
+// Shrinks a timetable page only when it really would not fit one sheet. It lays the page out in a hidden frame
+// with the print rules switched on, measures it, and applies a zoom (never below 82%, so text stays readable).
+const PRINT_MIN_ZOOM=0.82;
+function fitPrintPages(){
+  try{
+    const area=document.getElementById('printArea'); if(!area) return;
+    const pages=[...area.querySelectorAll('.print-page')];
+    const cand=pages.filter(pg=>!pg.classList.contains('listPage')&&(pg.classList.contains('onepage')||pg.querySelector('.printGridRow,.classgrid,.teachgrid')));
+    if(!cand.length) return;
+    const W=Math.round((297-16)*96/25.4), H=Math.round((210-16)*96/25.4)-22;   // small safety margin so a page never spills one stray line onto an empty sheet
+    const css=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n').replace(/@media print\s*\{/g,'@media all{');
+    const fr=document.createElement('iframe'); fr.setAttribute('aria-hidden','true');
+    fr.style.cssText='position:fixed;left:-99999px;top:0;width:'+W+'px;height:'+H+'px;border:0;visibility:hidden';
+    document.body.appendChild(fr);
+    try{
+      const doc=fr.contentDocument; doc.open();
+      doc.write('<!doctype html><html lang="en" data-theme="light" style="'+(document.documentElement.getAttribute('style')||'').replace(/"/g,'&quot;')+'"><head><meta charset="utf-8"><style>'+css+'\nbody{margin:0;}</style></head><body><div id="printArea">'+area.innerHTML+'</div></body></html>');
+      doc.close();
+      const fpages=[...doc.querySelectorAll('.print-page')];
+      cand.forEach(page=>{
+        const fp=fpages[pages.indexOf(page)]; if(!fp) return;
+        const stackRow=fp.querySelector('.printGridRow.stackPrint');
+        if(stackRow){
+          const col=stackRow.querySelector('.printGridCol'), real=page.querySelector('.printGridRow.stackPrint .printGridCol');
+          const hide=[...fp.querySelectorAll('.printSubjCol,.previewExtra')]; hide.forEach(x=>x.style.display='none');
+          let zz=1, ok=false;
+          for(let k=0;k<6;k++){ col.style.zoom=zz; const h=fp.getBoundingClientRect().height; if(!h||h<=H){ ok=true; break; } if(zz<=PRINT_MIN_ZOOM+0.001) break; zz=Math.max(PRINT_MIN_ZOOM,zz*Math.min(0.97,H/h)); }
+          if(ok&&zz<1&&real) real.style.zoom=zz.toFixed(3);
+          return;
+        }
+        let z=1, fits=false;
+        for(let k=0;k<6;k++){
+          fp.style.zoom=z; const h=fp.getBoundingClientRect().height;
+          if(!h||h<=H){ fits=true; break; }
+          if(z<=PRINT_MIN_ZOOM+0.001) break;
+          z=Math.max(PRINT_MIN_ZOOM,z*Math.min(0.97,H/h));
+        }
+        if(fits&&z<1) page.style.zoom=z.toFixed(3);   // otherwise keep full size and let it run onto the next sheet
+      });
+    } finally { fr.remove(); }
+  }catch(e){ /* printing still works without fitting */ }
+}
 function printPreview(){
   if(previewCurrent) setGenDateVar(previewCurrent.title);
   if(!previewCurrent) return;
   document.getElementById('printArea').innerHTML = withLetterhead(previewCurrent.rawPrint
     ? previewCurrent.htmlFn()
     : `<div class="print-page"><h2>${previewCurrent.title}</h2>${previewCurrent.htmlFn()}</div>`);
+  fitPrintPages();
   window.print();
 }
 // tileFn(p) -> {bg, html}
 function buildPreviewGrid(placements, tileFn, blockClassName, blockTeacherName){
   const cols=allColumns();
   const by={}; placements.forEach(p=>{ (by[p.period_id]=by[p.period_id]||[]).push(p); });
-  let h='<table class="teachgrid" style="margin-top:0;"><tr><th>Day</th>'+cols.map(c=>`<th>${c.label}<br><small>${c.start||''}${c.end?'–'+c.end:''}</small></th>`).join('')+'</tr>';
+  let h='<table class="teachgrid" style="margin-top:0;"><thead><tr><th>Day</th>'+cols.map(c=>`<th>${c.label}<br><small>${c.start||''}${c.end?'–'+c.end:''}</small></th>`).join('')+'</tr></thead>';
   for(let d=0; d<5; d++){
     h+=`<tr><th style="background:${colorForKey('day-'+d)}">${DAYS[d]}</th>`;
     for(let cci=0; cci<cols.length; cci++){
@@ -3838,8 +3948,8 @@ function buildPreviewGrid(placements, tileFn, blockClassName, blockTeacherName){
   }
   return '<div class="masterwrap">'+h+'</table></div>';
 }
-function previewLayout(grid, side, extra){
-  return '<div class="printGridRow"><div class="printGridCol">'+grid+'</div><div class="printSubjCol">'+side+'</div></div>'+(extra?'<div class="previewExtra">'+extra+'</div>':'');
+function previewLayout(grid, side, extra, stack){
+  return '<div class="printGridRow'+(stack?' stackPrint':'')+'"><div class="printGridCol">'+grid+'</div><div class="printSubjCol">'+side+'</div></div>'+(extra?'<div class="previewExtra">'+extra+'</div>':'');
 }
 function previewNote(){ return classResult?'':'<p class="status warn">Generate the class timetable to fill in the grid.</p>'; }
 function weekSlotCount(){ return allColumns().filter(c=>c.teaching).length*5; }
@@ -3861,7 +3971,7 @@ function buildTeacherPreviewHTML(name){
     const dt=personDutyTable(name);
     if(dt) extra+='<h3 style="font-size:.9rem;margin:1rem 0 .2rem;">Exam duties (invigilation &amp; supervision)</h3>'+dt;
   }
-  return previewNote()+previewLayout(grid,side,extra);
+  return previewNote()+previewLayout(grid,side,extra,true);
 }
 function buildClassPreviewHTML(cls){
   const mine=classResult?classResult.placements.filter(p=>p.class_name===cls):[];
@@ -3897,7 +4007,7 @@ function buildSubjectPreviewHTML(sub){
     const rows=examEntries().filter(s=>exams.find(e=>e.id===s.examId).subject===sub);
     if(rows.length) extra+='<h3 style="font-size:.9rem;margin:1rem 0 .2rem;">Exam session</h3>'+examFlatRows(rows);
   }
-  return previewNote()+previewLayout(grid,side,extra);
+  return previewNote()+previewLayout(grid,side,extra,true);
 }
 function openTeacherPreview(name){ openPreview(name+' — Timetable',()=>buildTeacherPreviewHTML(name)); }
 function openClassPreview(name){ openPreview(name+' — Class timetable',()=>buildClassPreviewHTML(name)); }
@@ -4100,7 +4210,7 @@ document.getElementById('genExam').addEventListener('click',()=>{
   renderExamEventControls(); renderExamGrid(); scheduleSave();
 });
 function buildExamGridTable(filterFn, withSlotAttr){
-  let html='<table><tr><th>Date & Session</th><th>Exams</th></tr>';
+  let html='<table class="examGridTable"><thead><tr><th>Date & Session</th><th>Exams</th></tr></thead>';
   const normalSlots=examSlots.filter(x=>x.dayIndex!=='custom');
   const totalDays=normalSlots.length?Math.max(...normalSlots.map(x=>x.dayIndex))+1:0;
   for(let d=0; d<totalDays; d++){
@@ -4116,7 +4226,7 @@ function buildExamGridTable(filterFn, withSlotAttr){
       if(!slot) return;
       const items=examResult.schedule.filter(x=>x.slotId===slot.id && (!filterFn||filterFn(x)));
       const slotAttr=withSlotAttr?` data-slot="${slot.id}"`:'';
-      html+=`<tr><th style="background:${dayColor}">${slotLabel(slot)}${supervisorBlockHtml(slot.id,withSlotAttr)}</th><td style="background:${dayColor}"${slotAttr}>`+items.map(it=>examCellHtml(it,withSlotAttr)).join('')+'</td></tr>';
+      html+=`<tr><th style="background:${dayColor}">${slotLabel(slot)}${supervisorBlockHtml(slot.id,withSlotAttr)}</th><td style="background:${dayColor}"${slotAttr}>`+'<div class="examCards">'+items.map(it=>examCellHtml(it,withSlotAttr)).join('')+'</div></td></tr>';
     });
   }
   const customColor=colorForKey('examday-custom');
@@ -4124,7 +4234,7 @@ function buildExamGridTable(filterFn, withSlotAttr){
     const items=examResult.schedule.filter(x=>x.slotId===slot.id && (!filterFn||filterFn(x)));
     if(!items.length) return;
     const slotAttr=withSlotAttr?` data-slot="${slot.id}"`:'';
-    html+=`<tr><th style="background:${customColor}">${slotLabel(slot)}</th><td style="background:${customColor}"${slotAttr}>`+items.map(it=>examCellHtml(it,withSlotAttr)).join('')+'</td></tr>';
+    html+=`<tr><th style="background:${customColor}">${slotLabel(slot)}</th><td style="background:${customColor}"${slotAttr}>`+'<div class="examCards">'+items.map(it=>examCellHtml(it,withSlotAttr)).join('')+'</div></td></tr>';
   });
   return html+'</table>';
 }
@@ -4154,6 +4264,7 @@ function examCellHtml(s, interactive){
     const list=s.invigilators.map((iv,ix)=>({iv,ix})).filter(x=>x.iv.roomId===r.roomId);
     const who=list.length?list.map(({iv,ix})=>{
       if(!iv.name) return '⚠ needs invigilator';
+      if(iv.shared){ const pr=sharedPrimaryOf(s,iv); return teacherLink(iv.name)+` <small>(same invigilator as ${escText(pr||'the other paper')})</small>`; }
       if(!interactive) return teacherLink(iv.name)+(iv.status?' — '+ATT_LABEL[iv.status]:'');
       const attOpts=Object.keys(ATT_LABEL).map(k=>`<option value="${k}" ${k===(iv.status||'')?'selected':''}>${ATT_LABEL[k]}</option>`).join('');
       return `${teacherLink(iv.name)} <select class="invigAttSelect att-${iv.status||'none'}" data-examid="${s.examId}" data-slot="${s.slotId}" data-ii="${ix}">${attOpts}</select>`;
@@ -4164,7 +4275,7 @@ function examCellHtml(s, interactive){
   const dot=`<span class="subjectdot" style="background:${colorForKey(exam.form)}"></span>`;
   return `<div class="cell examcell" style="background:${subjectColorForKey(exam.subject)}3d" draggable="true" data-examid="${s.examId}" data-slot="${s.slotId}">
     <button class="editbtn" onclick="event.stopPropagation();openExamEdit(${s.examId},${s.slotId})">✎</button>
-    ${dot}${subjectLink(exam.subject)} <span class="cohorttag">${exam.form}</span><small>${examCandidatesTotal(s)} candidates</small>${roomLines}<small>Supervisor: ${sv.name?teacherLink(sv.name):'—'}</small></div>`;
+    ${dot}${subjectLink(exam.subject)} <span class="cohorttag">${exam.form}</span><small>${examCandidatesTotal(s)} candidates</small><div class="roomLines">${roomLines}</div><small>Supervisor: ${sv.name?teacherLink(sv.name):'—'}</small></div>`;
 }
 let nextCustomSlotId=-1;
 function moveExamToCustomDate(examId, fromSlotId){
@@ -4176,7 +4287,7 @@ function moveExamToCustomDate(examId, fromSlotId){
   const dateLabel=d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
   const slotId=nextCustomSlotId--;
   examSlots.push({id:slotId, dayIndex:'custom', date:dateStr, dateLabel, label:'Weekend/custom session'});
-  entry.slotId=slotId;
+  entry.slotId=slotId; reconsolidate(fromSlotId,slotId);
   closeModal(); renderExamGrid();
 }
 function openExamEdit(examId, slotId){
@@ -4199,6 +4310,7 @@ function openExamEdit(examId, slotId){
     <p style="color:var(--slate);margin-top:-.4rem;">${slotLabel({id:slotId})}<br>${total} candidates in total — the room numbers must add up to this.</p>
     <p class="legend" style="margin:0 0 .4rem;">Available invigilators: ${invigilators.map(t=>t.name).join(', ')||'none yet'}</p>
     <datalist id="supNameList">${supervisors.map(t=>`<option value="${escAttr(t.name)}">`).join('')}</datalist>
+    ${entry.roomAssignments.some(ra=>examResult.schedule.some(o=>o!==entry&&o.slotId===slotId&&o.roomAssignments.some(r=>r.roomId===ra.roomId)))?'<p class="legend" style="margin:0 0 .4rem;">A room that holds more than one paper in this session has one set of invigilators: the paper with the most candidates in that room decides, and the others share them.</p>':''}
     ${rows}
     <label>Supervisor for this paper (leave empty to use the subject's supervisor)<input id="editSupervisor" list="supNameList" value="${escAttr(entry.supervisor||'')}"></label>
     <p id="examEditMsg" class="status warn" hidden></p>
@@ -4246,11 +4358,13 @@ function saveExamEdit(examId, slotId){
   entry.invigilators=rows.flatMap(r=>r.names.map(n=>{ const o=old.find(x=>x.name===n); return {roomId:r.roomId,name:n,status:o?o.status:''}; }));
   const sup=document.getElementById('editSupervisor').value.trim();
   if(sup) entry.supervisor=sup; else delete entry.supervisor;
+  reconsolidate(slotId);
   closeModal(); renderExamGrid(); scheduleSave();
 }
 function removeExamPlacement(examId, slotId){
   examResult.schedule=examResult.schedule.filter(s=>!(s.examId===examId && s.slotId===slotId));
   examResult.unscheduled.push({examId, reason:'Manually removed by user'});
+  reconsolidate(slotId);
   closeModal(); renderExamGrid();
 }
 function tryMoveExam(examId,fromSlot,toSlot){
@@ -4277,7 +4391,7 @@ function tryMoveExam(examId,fromSlot,toSlot){
   if(freeCapacity<capacityNeeded){ st.textContent='Move refused — not enough room capacity left in that session.'; st.className='status warn'; return; }
   const busyInvig=new Set(otherInSlot.flatMap(o=>o.invigilators.map(i=>i.name).filter(Boolean)));
   if(entry.invigilators.some(i=>i.name && busyInvig.has(i.name))){ st.textContent='Move refused — an invigilator is already on duty in that session.'; st.className='status warn'; return; }
-  entry.slotId=toSlot;
+  const fromSlotId=entry.slotId; entry.slotId=toSlot; reconsolidate(fromSlotId,toSlot);
   st.textContent='Moved.'; st.className='status';
   renderExamGrid();
 }
@@ -4320,13 +4434,16 @@ function examListPage(title, rows, note){
   return `<div class="print-page listPage"><h2>${title}</h2>${rows.length?examFlatRows(rows):'<p>No exam papers.</p>'}${note?`<p class="legend">${note}</p>`:''}</div>`;
 }
 function personDuties(name){
-  const duties=[];
-  examEntries().forEach(s=>{
+  const duties=[], all=examEntries();
+  all.forEach(s=>{
     const exam=exams.find(e=>e.id===s.examId);
     s.invigilators.forEach(iv=>{
-      if(iv.name!==name) return;
+      if(iv.name!==name||iv.shared) return;
       const ra=s.roomAssignments.find(r=>r.roomId===iv.roomId)||{studentCount:0};
-      duties.push({s,exam,role:'Invigilator',room:roomName(iv.roomId),cand:ra.studentCount});
+      const mates=all.filter(x=>x!==s&&x.slotId===s.slotId&&x.invigilators.some(i=>i.shared&&i.roomId===iv.roomId&&i.name===name));
+      let cand=ra.studentCount, subj=exam.subject, form=exam.form;
+      mates.forEach(x=>{ const e=exams.find(q=>q.id===x.examId), r=x.roomAssignments.find(q=>q.roomId===iv.roomId); cand+=r?r.studentCount:0; subj+=' + '+e.subject; form+=(e.form===exam.form?'':' + '+e.form); });
+      duties.push({s,exam,role:'Invigilator',room:roomName(iv.roomId),cand,subjectText:subj,formText:form});
     });
     if(supervisorFor(s).name===name) duties.push({s,exam,role:'Supervisor',room:s.roomAssignments.map(r=>roomName(r.roomId)).join(', '),cand:examCandidatesTotal(s)});
   });
@@ -4337,7 +4454,7 @@ function personDutyTable(name){
   if(!duties.length) return '';
   const multi=multiEventView();
   const body=duties.map(d=>{ const p=slotParts(d.s.slotId);
-    return `<tr>${multi?`<td>${escText(d.s.eventName||'')}</td>`:''}<td>${p.date}</td><td>${p.session}${p.time?' · '+p.time:''}</td><td><b>${d.role}</b></td><td>${d.exam.subject}</td><td>${d.exam.form}</td><td>${d.room}</td><td>${d.cand}</td></tr>`; }).join('');
+    return `<tr>${multi?`<td>${escText(d.s.eventName||'')}</td>`:''}<td>${p.date}</td><td>${p.session}${p.time?' · '+p.time:''}</td><td><b>${d.role}</b></td><td>${d.subjectText||d.exam.subject}</td><td>${d.formText||d.exam.form}</td><td>${d.room}</td><td>${d.cand}</td></tr>`; }).join('');
   const inv=duties.filter(d=>d.role==='Invigilator').length, sup=duties.filter(d=>d.role==='Supervisor').length;
   return `<table class="examList compact"><tr>${multi?'<th>Exam</th>':''}<th>Date</th><th>Time &amp; session</th><th>Role</th><th>Subject</th><th>Form</th><th>Room</th><th>Candidates</th></tr>${body}</table>
     <p class="legend footnote">${inv} invigilation${inv===1?'':'s'}${sup?` and ${sup} supervision${sup===1?'':'s'}`:''}.</p>`;
