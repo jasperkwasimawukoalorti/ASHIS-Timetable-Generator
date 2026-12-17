@@ -87,6 +87,13 @@ html[data-theme="dark"]{--gridLine:#566360;--gridStrong:#a6b6ae;}
 .diagCols ul{margin:.15rem 0 .2rem 1.1rem;padding:0;}
 .diagCols li{margin:.12rem 0;}
 .activeEv td{background:var(--chalk);}
+.instrPage ol,.instrPage ul{margin:.3rem 0 .6rem 1.3rem;padding:0;line-height:1.5;}
+.instrPage li{margin:.25rem 0;}
+.instrPage h3{margin:.8rem 0 .2rem;font-size:1rem;}
+.instrType{margin:.1rem 0 .5rem;color:var(--slate);}
+.instrKey{border-collapse:collapse;}
+.instrKey th,.instrKey td{border:1px solid var(--line);padding:.2rem .6rem;text-align:left;}
+.instrMotto{margin-top:1.1rem;padding-top:.5rem;border-top:2px solid var(--ink);text-align:center;font-weight:bold;font-style:italic;font-size:1.05rem;overflow-wrap:anywhere;}
 #examFormChecks label{font-size:.85rem;}
 .unTray{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:4px;padding:.6rem .8rem;margin-top:.9rem;background:var(--surface);}
 .unTray h3{margin:.1rem 0 .2rem;font-size:1rem;}
@@ -244,6 +251,9 @@ select,input{font-family:Helvetica,Arial,sans-serif;padding:.3rem;border:1px sol
   .examList thead,.classgrid thead,.teachgrid thead,.examGridTable thead,.master thead{display:table-header-group;}
   .examList tr,.examList tbody.exEntry{page-break-inside:avoid;break-inside:avoid;}
   .print-page.onepage{page-break-inside:avoid;}
+  .print-page.instrPage{font-size:13px;}
+  .print-page.instrPage ol,.print-page.instrPage ul{font-size:13px;}
+  .print-page.instrPage .instrKey{font-size:12px;}
   .cell,.tcell{break-inside:avoid;page-break-inside:avoid;}
   .printGridRow.stackPrint{display:block !important;}
   .printGridRow.stackPrint .printSubjCol{width:100% !important;max-width:100% !important;flex:none !important;display:block !important;margin-top:.7rem;}
@@ -274,6 +284,12 @@ select,input{font-family:Helvetica,Arial,sans-serif;padding:.3rem;border:1px sol
   .printGridCol .cell,.printGridCol .tcell{word-break:normal;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;}
   .print-page th small,.print-page th br+*{font-size:9px;}
   .unTray,.unSuggest{display:none !important;}
+  html[data-orient="portrait"] .printGridRow{display:block !important;}
+  html[data-orient="portrait"] .printGridRow .printGridCol{width:100% !important;}
+  html[data-orient="portrait"] .printGridRow .printSubjCol{width:100% !important;max-width:100% !important;flex:none !important;display:block !important;margin-top:.7rem;}
+  html[data-orient="portrait"] .examCards{grid-template-columns:minmax(0,1fr);}
+  html[data-orient="portrait"] .print-page .examRegister{font-size:calc(var(--listFont,12px) - 2px);}
+  html[data-orient="portrait"] .master th,html[data-orient="portrait"] .master td{font-size:7px;}
   .screenOnly{display:none !important;}
   .printOnly{display:flex !important;flex:1;flex-direction:column;}
   .subjBox{font-size:10px;}
@@ -500,6 +516,7 @@ select,input{font-family:Helvetica,Arial,sans-serif;padding:.3rem;border:1px sol
       <summary>&#9776; Manage exam data</summary>
       <div class="mgmtTabs">
         <button class="secondary mgmtTab" data-mgmt="mExamBell" type="button">Exam bell</button>
+        <button class="secondary mgmtTab" data-mgmt="mInstr" type="button">Rules &amp; instructions</button>
         <button class="secondary mgmtTab" data-mgmt="mExSubj" type="button">Exam subjects</button>
         <button class="secondary mgmtTab active" data-mgmt="mRooms" type="button">Rooms</button>
         <button class="secondary mgmtTab" data-mgmt="mInvig" type="button">Invigilators</button>
@@ -540,6 +557,21 @@ select,input{font-family:Helvetica,Arial,sans-serif;padding:.3rem;border:1px sol
     </div>
     <div class="status" id="examBellStatus"></div>
   </div>
+      <div class="mgmtPane" data-pane="mInstr" hidden>
+        <p class="legend" style="margin-top:0;">Write the rules and regulations, do's and don'ts that go with <b>each type of exam</b>. Each type keeps its own text, and it prints on its own page (print menu → “Rules &amp; regulations”).</p>
+        <div class="row">
+          <label>Exam type<select id="instrType"><option>Semester</option></select></label>
+          <label>Copy everything from<select id="instrCopyFrom"></select></label><button class="secondary" id="instrCopyBtn" type="button">Copy</button>
+        </div>
+        <div class="row"><button class="secondary instrAud active" data-aud="inv" type="button">For invigilators</button><button class="secondary instrAud" data-aud="cand" type="button">For candidates</button></div>
+        <label style="display:block;">Rules &amp; regulations <small>(one per line)</small><textarea id="instrRules" rows="9" style="width:100%;"></textarea></label>
+        <label style="display:block;">Do's <small>(one per line)</small><textarea id="instrDos" rows="4" style="width:100%;"></textarea></label>
+        <label style="display:block;">Don'ts <small>(one per line)</small><textarea id="instrDonts" rows="4" style="width:100%;"></textarea></label>
+        <h4 style="margin:.7rem 0 .2rem;">Room key <small style="font-weight:normal;">(printed on both pages)</small></h4>
+        <div id="instrKey"></div><button class="secondary" id="instrKeyAdd" type="button">+ Add a row</button>
+        <label style="display:block;margin-top:.5rem;">Motto / closing line<input id="instrMotto" style="width:100%;"></label>
+        <div class="actions"><button class="run" id="instrPrintInv" type="button">Print invigilators' rules</button><button class="run" id="instrPrintCand" type="button">Print candidates' rules</button><button class="secondary" id="instrPrintBoth" type="button">Print both</button></div>
+      </div>
       <div class="mgmtPane" data-pane="mExSubj" hidden>
         <p class="legend" style="margin-top:0;"><b>Category</b> decides what may share a session: <b>Core</b> subjects are taken by every student, so they never share a session with another subject in the same form. Subjects in the same <b>option group</b> are alternatives (a student takes only one), so they <i>can</i> be examined at the same time. Any other elective never shares a session with an elective the same students take. For each exam subject, enter the <b>number of candidates in each form</b> (leave a box empty to use the class lists) and choose the <b>supervisor</b>. The generator uses the candidate numbers to fill rooms and halls and to keep forms, rooms and subjects from clashing.</p>
         <label style="display:block;"><input type="checkbox" id="examAvoidSameChk" style="width:auto;" checked> Keep a subject's papers for different forms in different sessions</label>
@@ -574,6 +606,12 @@ select,input{font-family:Helvetica,Arial,sans-serif;padding:.3rem;border:1px sol
       <label>Name<input id="examEventName" placeholder="(automatic)" style="width:11rem;"></label>
       <span class="legend" style="margin:0;">Forms:</span><span id="examFormChecks" style="display:inline-flex;gap:.6rem;flex-wrap:wrap;"></span>
     </div>
+    <details id="evInvDetails" class="addform" style="margin:.3rem 0;">
+      <summary>Invigilators for this exam type: <span id="evInvCount">everyone</span></summary>
+      <p class="legend" style="margin:.3rem 0;">Only the people ticked here are used when this schedule is generated. Your choice is remembered for this exam type, so each type of exam can have its own team.</p>
+      <div class="row"><button class="secondary" id="evInvAll" type="button">Tick everyone</button><button class="secondary" id="evInvNone" type="button">Clear</button><button class="secondary" id="evInvInvert" type="button">Invert</button></div>
+      <div id="evInvList" style="display:flex;flex-wrap:wrap;gap:.3rem 1rem;"></div>
+    </details>
     <div class="controls">
       <label>Start date<input id="examStartDate" type="date"></label>
       <label>Exam days<input id="examDays" type="number" min="1" max="15" value="3" style="width:4rem;"></label>
@@ -597,6 +635,9 @@ select,input{font-family:Helvetica,Arial,sans-serif;padding:.3rem;border:1px sol
         <option value="byDuty">Each teacher — invigilation &amp; supervision (one page each)</option>
         <option value="bySupervisor">Each supervisor (separate pages)</option>
         <option value="bySubject">Each subject (separate pages)</option>
+        <option value="instrInv">Rules &amp; regulations — invigilators</option>
+        <option value="instrCand">Rules &amp; regulations — candidates</option>
+        <option value="instrBoth">Rules &amp; regulations — both</option>
         <option value="summary">Summary table</option>
       </select>
       <button class="secondary" id="printExam">Print / Save as PDF</button>
@@ -646,6 +687,7 @@ select,input{font-family:Helvetica,Arial,sans-serif;padding:.3rem;border:1px sol
       </table>
       <div class="row" style="margin-top:.6rem;">
         <label>Text size in printed exam lists and registers<select id="listSizeSelect"><option value="normal">Normal</option><option value="large">Large</option><option value="xlarge">Extra large</option></select></label>
+        <label>Page orientation for prints<select id="orientSelect"><option value="landscape">Landscape</option><option value="portrait">Portrait</option></select></label>
       </div>
     </div>
     <div class="settingsBlock">
@@ -861,6 +903,7 @@ function buildCandidateSlots(lesson,byDay,blockedPeriods){
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 
 let examLayoutEvent=null;
+let examTypeInvigilators={}, examInstructions={};
 let examEvents=[], activeEventId=null, nextEventId=1, nextExamSlotId=1, examViewAll=true;
 const EXAM_TYPE_DAYS={'Class test':2,'Quiz':1,'Mid-semester':5,'Semester':10,'Project':3,'Practical':3};
 function normPGname(v){ return v?String(v).trim().toLowerCase():null; }
@@ -1357,7 +1400,7 @@ let examSubjectSupervisor={}; // subject -> supervisor name
 let examAvoidSameSubject=true;
 let examSubjectGroup={};      // subject -> '' (auto) | 'core' | 'elective' | 'g:<option group>'
 let classGeneratedAt=0, examGeneratedAt=0;
-let schoolLogo='', academicYear='', academicTerm='', theme='auto', printListSize='large';
+let schoolLogo='', academicYear='', academicTerm='', theme='auto', printListSize='large', printOrientation='landscape';
 let printStyle={school:{align:'left',underline:false},term:{align:'left',underline:false},head:{align:'left',underline:false},date:{align:'left',underline:false}};
 let examPerInvigilator=0;     // candidates per invigilator (0 = one invigilator per room)
 let classShortNames={};
@@ -1491,6 +1534,7 @@ document.getElementById('clearCandidatesBtn').addEventListener('click',()=>{
 document.querySelectorAll('.mgmtTab[data-mgmt="mExSubj"]').forEach(b=>b.addEventListener('click',renderExamSubjects));
 document.querySelectorAll('.mgmtTab[data-mgmt="mExamBell"]').forEach(b=>b.addEventListener('click',()=>{ renderExamBellTable(); renderExamExtraTable(); }));
 function renderInvigilatorList(){
+  if(typeof renderEventInvigilatorPicker==='function') renderEventInvigilatorPicker();
   const el=document.getElementById('invigilatorList');
   const roomOpts=sel=>'<option value="">Any room</option>'+rooms.map(r=>`<option value="${r.id}" ${r.id===sel?'selected':''}>${r.name}</option>`).join('');
   el.innerHTML=invigilators.map((t,i)=>`
@@ -1775,6 +1819,7 @@ function applySettings(){
     r.setProperty('--'+k+'Align',a[0]); r.setProperty('--'+k+'Justify',a[1]); r.setProperty('--'+k+'UL',st.underline?'underline':'none');
   });
   r.setProperty('--listFont',({normal:'10px',large:'12px',xlarge:'14px'})[printListSize]||'12px');
+  applyPageOrientation(printOrientation); const osel=document.getElementById('orientSelect'); if(osel&&osel.value!==printOrientation) osel.value=printOrientation;
   const lsel=document.getElementById('listSizeSelect'); if(lsel&&lsel.value!==printListSize) lsel.value=printListSize;
   const title=(schoolName.trim()||'Timetable')+' — Timetable Generator';
   const t=document.getElementById('appTitle'); if(t) t.textContent=title; document.title=title;
@@ -1800,6 +1845,7 @@ document.querySelectorAll('#printStyleTable tr[data-k]').forEach(tr=>{
   tr.querySelector('.psAlign').addEventListener('change',e=>{ printStyle[k].align=e.target.value; applySettings(); scheduleSave(); });
   tr.querySelector('.psUL').addEventListener('change',e=>{ printStyle[k].underline=e.target.checked; applySettings(); scheduleSave(); });
 });
+document.getElementById('orientSelect').addEventListener('change',e=>setPrintOrientation(e.target.value));
 document.getElementById('listSizeSelect').addEventListener('change',e=>{ printListSize=e.target.value; applySettings(); scheduleSave(); });
 document.getElementById('themeSelect').addEventListener('change',e=>{ theme=e.target.value; applySettings(); scheduleSave(); });
 document.getElementById('themeToggleBtn').addEventListener('click',()=>{
@@ -3580,7 +3626,7 @@ function examPlacementCheck(examId, slotId){
   for(const ra of alloc){
     const k=examPerInvigilator>0?Math.max(1,Math.ceil(ra.studentCount/examPerInvigilator)):1;
     for(let j=0;j<k;j++){
-      const el=invigilators.filter(t=>!busy.has(t.name)&&!taken.has(t.name)&&!(t.unavailableSlotIds||[]).includes(slotId)&&!banned.has(t.name));
+      const el=eligiblePool().filter(t=>!busy.has(t.name)&&!taken.has(t.name)&&!(t.unavailableSlotIds||[]).includes(slotId)&&!banned.has(t.name));
       el.sort((a,b)=>((b.roomId===ra.roomId)-(a.roomId===ra.roomId))||((load[a.name]||0)-(load[b.name]||0)));
       const pk=el[0]; if(pk){ taken.add(pk.name); picks.push({roomId:ra.roomId,name:pk.name,status:''}); } else picks.push({roomId:ra.roomId,name:null,status:''});
     }
@@ -3671,6 +3717,108 @@ function showExamSuggestions(examId){
     const td=e.target.closest&&e.target.closest('td.dropOK'); if(td&&selectedUn&&selectedUn.kind==='exam'&&td.dataset.slot) place(selectedUn.id,Number(td.dataset.slot));
   });
 })();
+
+// ================= invigilators chosen per exam type =================
+function currentExamType(){ const e=document.getElementById('examType'); return e?e.value:'Semester'; }
+function invSelectionFor(type){
+  const ev=activeEvent();
+  if(ev&&ev.type===type&&ev.invigilatorNames) return ev.invigilatorNames;
+  if(examTypeInvigilators[type]) return examTypeInvigilators[type];
+  return null;
+}
+function eligiblePool(){ const ev=activeEvent(); return (ev&&ev.invigilatorNames)?invigilators.filter(t=>ev.invigilatorNames.includes(t.name)):invigilators; }
+function updateInvCount(){
+  const all=[...document.querySelectorAll('.evInvChk')], on=all.filter(c=>c.checked).length, el=document.getElementById('evInvCount');
+  if(el) el.textContent=(!all.length?'none yet':(on===all.length?`everyone (${all.length})`:`${on} of ${all.length} chosen`));
+}
+function renderEventInvigilatorPicker(){
+  const box=document.getElementById('evInvList'); if(!box) return;
+  const sel=invSelectionFor(currentExamType()), set=sel?new Set(sel):null;
+  box.innerHTML=invigilators.map(t=>`<label style="display:inline-flex;gap:.25rem;align-items:center;font-size:.85rem;"><input type="checkbox" class="evInvChk" value="${escAttr(t.name)}" ${(!set||set.has(t.name))?'checked':''} style="width:auto;"> ${escText(t.name)}</label>`).join('')||'<span class="legend">No invigilators yet — add them in Manage exam data → Invigilators.</span>';
+  updateInvCount();
+}
+function saveInvSelection(){
+  const all=[...document.querySelectorAll('.evInvChk')], names=all.filter(c=>c.checked).map(c=>c.value), type=currentExamType();
+  const sel=(names.length===all.length)?null:names;
+  if(sel) examTypeInvigilators[type]=sel; else delete examTypeInvigilators[type];
+  const ev=activeEvent(); if(ev&&ev.type===type){ if(sel) ev.invigilatorNames=sel; else delete ev.invigilatorNames; }
+  updateInvCount(); scheduleSave();
+}
+document.getElementById('evInvList').addEventListener('change',e=>{ if(e.target.classList.contains('evInvChk')) saveInvSelection(); });
+document.getElementById('evInvAll').addEventListener('click',()=>{ document.querySelectorAll('.evInvChk').forEach(c=>c.checked=true); saveInvSelection(); });
+document.getElementById('evInvNone').addEventListener('click',()=>{ document.querySelectorAll('.evInvChk').forEach(c=>c.checked=false); saveInvSelection(); });
+document.getElementById('evInvInvert').addEventListener('click',()=>{ document.querySelectorAll('.evInvChk').forEach(c=>c.checked=!c.checked); saveInvSelection(); });
+
+// ================= rules & regulations, do's and don'ts per exam type =================
+function defaultInstructions(){
+  return {
+    inv:{rules:[
+      "Teachers are entreated to report early to supervise the exams. Morning papers start at 8:30am.",
+      "Invigilators are advised to adhere strictly to the rules and regulations guiding examinations in the school.",
+      "Vigilance must be the watchword for all invigilators.",
+      "At no point should an invigilator leave an exams room unattended to.",
+      "Failure to invigilate a paper attracts a penalty of GH₵ 100.",
+      "Subject teachers are to be present when their subjects are being written.",
+      "At no point in time should an invigilator be seen marking when invigilating.",
+      "An invigilator seen outside the examination room is deemed not invigilating, therefore, absent.",
+      "Reporting late to invigilate a paper attracts half the penalty (i.e. GH₵ 70) of failure to invigilate.",
+      "Report any malpractices in the exam hall to the supervisor.",
+      "An invigilator is responsible for making his / her own alternative arrangement for invigilation schedule in the event of his/her absence."],dos:[],donts:[]},
+    cand:{rules:[
+      "Candidates are entreated to sit at the EXAMS HALL 10 minutes before the start of the examination.",
+      "No candidate will be allowed into the examination hall 30 minutes after the start of the paper.",
+      "A candidate will not be allowed to leave the examination hall in the last 30 minutes of the paper.",
+      "Students caught engaging in an examination malpractice will have their papers cancelled and will be dealt with further, in accordance with the school's regulations governing the conduct of examinations."],dos:[],donts:[]},
+    roomKey:[{rooms:'1 - 4',place:'ICT/LIBRARY BLOCK'},{rooms:'5 - 7',place:'ACCOUNT OFFICE BLOCK'},{rooms:'8 - 13',place:"SOLDIER'S BLOCK"},{rooms:'14 - 19',place:'NEW BLOCK'},{rooms:'DIN HALL',place:'DINING HALL'},{rooms:'ASS. HALL',place:'ASSEMBLY HALL'}],
+    motto:'#fOcUs:thekeytounwaveringalertnessandengagement...!'
+  };
+}
+function instrFor(type){ if(!examInstructions[type]) examInstructions[type]=defaultInstructions(); return examInstructions[type]; }
+let instrAudience='inv';
+function instrLines(txt){ return String(txt||'').split('\n').map(x=>x.trim()).filter(Boolean); }
+function renderInstrPane(){
+  const sel=document.getElementById('instrType'); if(!sel) return;
+  const types=Object.keys(EXAM_TYPE_DAYS), cur=sel.value||'Semester';
+  sel.innerHTML=types.map(t=>`<option ${t===cur?'selected':''}>${t}</option>`).join('');
+  document.getElementById('instrCopyFrom').innerHTML=types.filter(t=>t!==sel.value).map(t=>`<option>${t}</option>`).join('');
+  const I=instrFor(sel.value), A=I[instrAudience];
+  document.querySelectorAll('.instrAud').forEach(b=>b.classList.toggle('active',b.dataset.aud===instrAudience));
+  document.getElementById('instrRules').value=A.rules.join('\n'); document.getElementById('instrDos').value=A.dos.join('\n'); document.getElementById('instrDonts').value=A.donts.join('\n');
+  document.getElementById('instrMotto').value=I.motto||'';
+  document.getElementById('instrKey').innerHTML=I.roomKey.map((r,i)=>`<div style="display:flex;gap:.4rem;margin:.15rem 0;"><input class="instrKeyRooms" data-i="${i}" value="${escAttr(r.rooms)}" placeholder="Rooms, e.g. 1 - 4" style="width:9rem;"><input class="instrKeyPlace" data-i="${i}" value="${escAttr(r.place)}" placeholder="Location" style="flex:1;"><button class="secondary instrKeyDel" data-i="${i}" type="button">×</button></div>`).join('')||'<p class="legend">No rows yet.</p>';
+}
+function saveInstr(){ const I=instrFor(document.getElementById('instrType').value), A=I[instrAudience];
+  A.rules=instrLines(document.getElementById('instrRules').value); A.dos=instrLines(document.getElementById('instrDos').value); A.donts=instrLines(document.getElementById('instrDonts').value);
+  I.motto=document.getElementById('instrMotto').value.trim(); scheduleSave(); }
+['instrRules','instrDos','instrDonts','instrMotto'].forEach(id=>document.getElementById(id).addEventListener('input',saveInstr));
+document.getElementById('instrType').addEventListener('change',renderInstrPane);
+document.querySelectorAll('.instrAud').forEach(b=>b.addEventListener('click',()=>{ instrAudience=b.dataset.aud; renderInstrPane(); }));
+document.getElementById('instrKey').addEventListener('input',e=>{ const i=Number(e.target.dataset.i), I=instrFor(document.getElementById('instrType').value); if(e.target.classList.contains('instrKeyRooms')) I.roomKey[i].rooms=e.target.value; else if(e.target.classList.contains('instrKeyPlace')) I.roomKey[i].place=e.target.value; scheduleSave(); });
+document.getElementById('instrKey').addEventListener('click',e=>{ const b=e.target.closest('.instrKeyDel'); if(!b) return; instrFor(document.getElementById('instrType').value).roomKey.splice(Number(b.dataset.i),1); scheduleSave(); renderInstrPane(); });
+document.getElementById('instrKeyAdd').addEventListener('click',()=>{ instrFor(document.getElementById('instrType').value).roomKey.push({rooms:'',place:''}); scheduleSave(); renderInstrPane(); });
+document.getElementById('instrCopyBtn').addEventListener('click',()=>{ const from=document.getElementById('instrCopyFrom').value, to=document.getElementById('instrType').value; if(!from) return; if(!confirm(`Replace everything for "${to}" with the text from "${from}"?`)) return; examInstructions[to]=JSON.parse(JSON.stringify(instrFor(from))); scheduleSave(); renderInstrPane(); });
+function instrPageHtml(type, aud){
+  const I=instrFor(type), A=I[aud];
+  const title=aud==='inv'?'RULES AND REGULATIONS FOR INVIGILATORS':'RULES AND REGULATIONS FOR CANDIDATES';
+  const rows=I.roomKey.filter(r=>r.rooms||r.place).map(r=>`<tr><td><b>${escText(r.rooms)}</b></td><td>${escText(r.place)}</td></tr>`).join('');
+  return `<div class="print-page listPage instrPage"><h2>${title}</h2><p class="instrType">${escText(type)} examination</p>
+    ${A.rules.length?`<ol>${A.rules.map(x=>`<li>${escText(x)}</li>`).join('')}</ol>`:''}
+    ${A.dos.length?`<h3>DO'S</h3><ul>${A.dos.map(x=>`<li>${escText(x)}</li>`).join('')}</ul>`:''}
+    ${A.donts.length?`<h3>DON'TS</h3><ul>${A.donts.map(x=>`<li>${escText(x)}</li>`).join('')}</ul>`:''}
+    ${rows?`<h3>KEY</h3><table class="instrKey"><tr><th>ROOM</th><th>LOCATION</th></tr>${rows}</table>`:''}
+    ${I.motto?`<p class="instrMotto">${escText(I.motto)}</p>`:''}</div>`;
+}
+function buildInstructionsPages(kind, onlyType){
+  let types;
+  if(onlyType) types=[onlyType];
+  else { const evs=(examViewAll?examEvents:[activeEvent()]).filter(Boolean); types=[...new Set(evs.map(e=>e.type))]; if(!types.length) types=[currentExamType()]; }
+  return types.map(t=>(kind!=='cand'?instrPageHtml(t,'inv'):'')+(kind!=='inv'?instrPageHtml(t,'cand'):'')).join('');
+}
+function printInstructions(kind){ const t=document.getElementById('instrType').value; openPreview('&#128221; Exam Timetable — Rules &amp; Regulations', ()=>buildInstructionsPages(kind,t), true); }
+document.getElementById('instrPrintInv').addEventListener('click',()=>printInstructions('inv'));
+document.getElementById('instrPrintCand').addEventListener('click',()=>printInstructions('cand'));
+document.getElementById('instrPrintBoth').addEventListener('click',()=>printInstructions('both'));
+document.querySelectorAll('.mgmtTab[data-mgmt="mInstr"]').forEach(b=>b.addEventListener('click',renderInstrPane));
 function ovUnplacedSection(){
   const x=ovCtx();
   let h='<h2>Lessons not yet placed</h2>';
@@ -3850,13 +3998,23 @@ function withLetterhead(html){
   const lh=letterheadHtml(); if(!lh) return html;
   return html.replace(/<div class="print-page([^"]*)">/g,m=>m+lh);
 }
+function applyPageOrientation(o){
+  o=(o==='portrait')?'portrait':'landscape';
+  let st=document.getElementById('pageOrientStyle');
+  if(!st){ st=document.createElement('style'); st.id='pageOrientStyle'; document.head.appendChild(st); }
+  st.textContent='@page{size:A4 '+o+';margin:8mm;}';
+  document.documentElement.setAttribute('data-orient',o);
+}
+function setPrintOrientation(v){ printOrientation=(v==='portrait')?'portrait':'landscape'; applySettings(); scheduleSave(); }
 function openPreview(title, htmlFn, rawPrint){
   previewCurrent={title,htmlFn,rawPrint};
   const ts=setGenDateVar(title);
   const note=(!rawPrint&&ts)?`<p class="legend" style="margin:.5rem 0 0;">Timetable generated: ${fmtGenDate(ts)}</p>`:'';
   showModal(`<h3>${title}</h3>${rawPrint?withLetterhead(htmlFn()):htmlFn()}${note}
-    <div class="actions"><button class="run" onclick="printPreview()">Print</button>
+    <div class="actions"><label style="display:inline-flex;align-items:center;gap:.35rem;font-size:.85rem;">Page <select id="previewOrient" onchange="setPrintOrientation(this.value)" style="width:auto;"><option value="landscape">Landscape</option><option value="portrait">Portrait</option></select></label>
+    <button class="run" onclick="printPreview()">Print</button>
     <button class="secondary" onclick="closeModal()">Close</button></div>`, true);
+  const po=document.getElementById('previewOrient'); if(po) po.value=printOrientation;
 }
 // Shrinks a timetable page only when it really would not fit one sheet. It lays the page out in a hidden frame
 // with the print rules switched on, measures it, and applies a zoom (never below 82%, so text stays readable).
@@ -3867,14 +4025,15 @@ function fitPrintPages(){
     const pages=[...area.querySelectorAll('.print-page')];
     const cand=pages.filter(pg=>!pg.classList.contains('listPage')&&(pg.classList.contains('onepage')||pg.querySelector('.printGridRow,.classgrid,.teachgrid')));
     if(!cand.length) return;
-    const W=Math.round((297-16)*96/25.4), H=Math.round((210-16)*96/25.4)-22;   // small safety margin so a page never spills one stray line onto an empty sheet
+    const portrait=(document.documentElement.getAttribute('data-orient')==='portrait');
+    const W=Math.round(((portrait?210:297)-16)*96/25.4), H=Math.round(((portrait?297:210)-16)*96/25.4)-22;   // small safety margin so a page never spills one stray line onto an empty sheet
     const css=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n').replace(/@media print\s*\{/g,'@media all{');
     const fr=document.createElement('iframe'); fr.setAttribute('aria-hidden','true');
     fr.style.cssText='position:fixed;left:-99999px;top:0;width:'+W+'px;height:'+H+'px;border:0;visibility:hidden';
     document.body.appendChild(fr);
     try{
       const doc=fr.contentDocument; doc.open();
-      doc.write('<!doctype html><html lang="en" data-theme="light" style="'+(document.documentElement.getAttribute('style')||'').replace(/"/g,'&quot;')+'"><head><meta charset="utf-8"><style>'+css+'\nbody{margin:0;}</style></head><body><div id="printArea">'+area.innerHTML+'</div></body></html>');
+      doc.write('<!doctype html><html lang="en" data-theme="light" data-orient="'+(portrait?'portrait':'landscape')+'" style="'+(document.documentElement.getAttribute('style')||'').replace(/"/g,'&quot;')+'"><head><meta charset="utf-8"><style>'+css+'\nbody{margin:0;}</style></head><body><div id="printArea">'+area.innerHTML+'</div></body></html>');
       doc.close();
       const fpages=[...doc.querySelectorAll('.print-page')];
       cand.forEach(page=>{
@@ -4130,6 +4289,7 @@ function renderExamEventControls(){
   document.getElementById('examEventState').textContent=ev?`Editing: ${ev.name}${ev.generatedAt?' (generated '+fmtGenDate(ev.generatedAt)+')':''}`:'New exam schedule — choose the type, forms and days, then generate.';
   document.getElementById('genExam').textContent=ev&&ev.result?'Regenerate this schedule':'Generate exam timetable';
   renderExamEventList();
+  renderEventInvigilatorPicker();
 }
 function showActiveExamGrid(){
   const wrap=document.getElementById('examGridWrap'), st=document.getElementById('examStatus');
@@ -4162,6 +4322,7 @@ document.getElementById('examEventList').addEventListener('click',e=>{
   if(v) activateEvent(Number(v.dataset.ev)); else if(d) deleteExamEvent(Number(d.dataset.ev));
 });
 document.getElementById('examType').addEventListener('change',e=>{
+  renderEventInvigilatorPicker();
   const days=EXAM_TYPE_DAYS[e.target.value]; if(days && !(activeEvent()&&activeEvent().result)) document.getElementById('examDays').value=days;
 });
 document.querySelectorAll('[data-tab="exam"]').forEach(t=>t.addEventListener('click',()=>{ if(typeof renderExamEventControls==='function') renderExamEventControls(); }));
@@ -4176,11 +4337,16 @@ document.getElementById('genExam').addEventListener('click',()=>{
   const days=Math.max(1,Number(document.getElementById('examDays').value)||1);
   const skipWeekends=document.getElementById('examSkipWeekends').checked;
   const startStr=document.getElementById('examStartDate').value;
+  const invChk=[...document.querySelectorAll('.evInvChk')], invChosen=invChk.filter(c=>c.checked).map(c=>c.value);
+  if(invChk.length&&!invChosen.length){ alert('Tick at least one invigilator for this exam type.'); return; }
   let ev=activeEvent();
   if(!ev){ ev={id:nextEventId++,name:'',type,forms,slots:[],result:null,generatedAt:0}; examEvents.push(ev); activeEventId=ev.id; }
   else (ev.slots||[]).forEach(sl=>{ delete supervisorAssignments[sl.id]; });
   const typed=document.getElementById('examEventName').value.trim();
   Object.assign(ev,{type,forms,days,startDate:startStr,skipWeekends});
+  if(invChk.length&&invChosen.length!==invChk.length) ev.invigilatorNames=invChosen; else delete ev.invigilatorNames;
+  if(ev.invigilatorNames) examTypeInvigilators[type]=ev.invigilatorNames; else delete examTypeInvigilators[type];
+  const pool=ev.invigilatorNames?invigilators.filter(t=>ev.invigilatorNames.includes(t.name)):invigilators;
   ev.name=typed||autoEventName(type,forms);
   const startDate=startStr?new Date(startStr+'T00:00:00'):new Date();
   const slots=[]; let cursor=new Date(startDate);
@@ -4195,16 +4361,18 @@ document.getElementById('genExam').addEventListener('click',()=>{
   autoMatchSupervisors(true);
   syncActiveEvent();
   const external=externalBusyFor(ev,slots), slotKeys=slots.map(slotKeyOf);
-  const result=generateExamTimetable({exams:evExams,studentSubjects:students,slots,rooms,invigilators,candidates,subjectTeachers,avoidSameSubject:examAvoidSameSubject,subjectSupervisors:examSubjectSupervisor,perInvigilator:examPerInvigilator,external,slotKeys});
+  const result=generateExamTimetable({exams:evExams,studentSubjects:students,slots,rooms,invigilators:pool,candidates,subjectTeachers,avoidSameSubject:examAvoidSameSubject,subjectSupervisors:examSubjectSupervisor,perInvigilator:examPerInvigilator,external,slotKeys});
   ev.slots=slots; ev.result=result; ev.generatedAt=Date.now();
   ev.layout=Array.from({length:days},(_,d)=>JSON.parse(JSON.stringify(dayLayout(d))));
   examSlots=slots; examResult=result; examGeneratedAt=ev.generatedAt;
   assignSupervisors();
   const others=examEvents.filter(x=>x!==ev&&x.result).reduce((a,x)=>a+x.result.schedule.length,0);
+  const missingInv=result.schedule.reduce((a,x)=>a+x.invigilators.filter(i=>!i.name).length,0);
   const st=document.getElementById('examStatus');
   st.textContent=`${ev.name}: scheduled ${result.schedule.length} of ${evExams.length} papers across ${slots.length} sessions, ${slots[0].dateLabel} to ${slots[slots.length-1].dateLabel}.`+
     (others?` Placed around the ${others} papers already in your other exam schedules — no clashes with them.`:'')+
-    (result.unscheduled.length?` ${result.unscheduled.length} could not be scheduled — the reason for each is listed under the timetable.`:'');
+    (result.unscheduled.length?` ${result.unscheduled.length} could not be scheduled — the reason for each is listed under the timetable.`:'')+
+    (missingInv?` ${missingInv} room${missingInv===1?'':'s'} still need${missingInv===1?'s':''} an invigilator — tick more people under "Invigilators for this exam type".`:'');
   st.className='status'+(result.unscheduled.length?' warn':'');
   renderLegend('examLegend', [...new Set(exams.map(e=>e.subject))], subjectColorForKey);
   renderExamEventControls(); renderExamGrid(); scheduleSave();
@@ -4502,6 +4670,9 @@ function weekdayNameOf(slot){
   return new Date(slot.date+'T00:00:00').toLocaleDateString(undefined,{weekday:'long'});
 }
 function buildExamPrintContent(scope){
+  if(scope==='instrInv') return buildInstructionsPages('inv');
+  if(scope==='instrCand') return buildInstructionsPages('cand');
+  if(scope==='instrBoth') return buildInstructionsPages('both');
   if(scope==='summary') return buildExamRegister();
   if(scope==='byWeekday'){
     const groups={}, order=[];
@@ -4583,7 +4754,7 @@ function collectState(){
     nextCurriculumId, nextRoomId, nextBlockId,
     subjectRoster, subjectShortNames, subjectExaminable, teacherShortNames,
     classGroups, nextGroupId, hideBlockLabelsOnPrint, cohortRoster, schoolName, departments,
-    examCandidates, examSubjectSupervisor, examAvoidSameSubject, examSubjectGroup, examPerInvigilator, classShortNames, classGeneratedAt, examGeneratedAt, colorSlots, schoolLogo, academicYear, academicTerm, theme, printListSize, printStyle, examModel:2
+    examCandidates, examSubjectSupervisor, examAvoidSameSubject, examSubjectGroup, examPerInvigilator, classShortNames, classGeneratedAt, examGeneratedAt, colorSlots, schoolLogo, academicYear, academicTerm, theme, printListSize, printOrientation, examTypeInvigilators, examInstructions, printStyle, examModel:2
   };
 }
 let saveTimer=null;
@@ -4631,7 +4802,7 @@ function applyState(st){
   examSubjectGroup=st.examSubjectGroup||{};
   classGeneratedAt=Number(st.classGeneratedAt)||0;
   colorSlots=(st.colorSlots&&st.colorSlots.c)?st.colorSlots:{c:{},s:{}};
-  schoolLogo=st.schoolLogo||''; academicYear=st.academicYear||''; academicTerm=st.academicTerm||''; theme=st.theme||'auto'; printListSize=st.printListSize||'large';
+  schoolLogo=st.schoolLogo||''; academicYear=st.academicYear||''; academicTerm=st.academicTerm||''; theme=st.theme||'auto'; printListSize=st.printListSize||'large'; printOrientation=st.printOrientation==='portrait'?'portrait':'landscape'; examTypeInvigilators=st.examTypeInvigilators||{}; examInstructions=st.examInstructions||{};
   if(st.printStyle) printStyle=Object.assign({},printStyle,st.printStyle);
   examGeneratedAt=Number(st.examGeneratedAt)||0;
   classShortNames=st.classShortNames||{};
@@ -4678,6 +4849,7 @@ function refreshEverythingAfterLoad(restoredLabel){
   if(typeof renderDepartments==='function') renderDepartments();
   if(typeof renderExamSubjects==='function') renderExamSubjects();
   if(typeof renderExamEventControls==='function') renderExamEventControls();
+  if(typeof renderInstrPane==='function') renderInstrPane();
   if(typeof renderClassGroupList==='function') renderClassGroupList();
   refreshPlacementCurriculumOptions();
   renderLegend('classLegend', classNames);
@@ -4706,7 +4878,7 @@ document.getElementById('newTimetableBtn').addEventListener('click',()=>{
   supervisorAssignments={}; blockedPeriods=[]; examExtras=[]; examSlots=[]; classResult=null; examResult=null;
   examEvents=[]; activeEventId=null; nextEventId=1; nextExamSlotId=1;
   subjectRoster=[]; subjectShortNames={}; subjectExaminable={}; teacherShortNames={}; classGroups=[];
-  examCandidates={}; examSubjectSupervisor={}; examSubjectGroup={}; classShortNames={}; classGeneratedAt=0; examGeneratedAt=0; colorSlots={c:{},s:{}};
+  examCandidates={}; examSubjectSupervisor={}; examSubjectGroup={}; classShortNames={}; classGeneratedAt=0; examGeneratedAt=0; colorSlots={c:{},s:{}}; examTypeInvigilators={}; examInstructions={};
   nextCurriculumId=1; nextRoomId=1; nextBlockId=1; nextGroupId=1;
   exams=rebuildExams();
   refreshEverythingAfterLoad('Started a new, empty timetable');
