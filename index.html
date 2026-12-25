@@ -87,6 +87,14 @@ html[data-theme="dark"]{--gridLine:#566360;--gridStrong:#a6b6ae;}
 .diagCols ul{margin:.15rem 0 .2rem 1.1rem;padding:0;}
 .diagCols li{margin:.12rem 0;}
 .activeEv td{background:var(--chalk);}
+.rulesBlock{margin-top:.8rem;border-top:2px solid var(--ink);padding-top:.4rem;font-size:calc(var(--listFont,12px) - 1.5px);break-inside:avoid;page-break-inside:avoid;}
+.rulesBlock h3{font-size:1.1em;margin:.1rem 0 .25rem;}
+.rulesBlock h3 small{font-weight:normal;}
+.rulesBlock h4{font-size:1.05em;margin:.4rem 0 .1rem;}
+.rulesCols{column-count:2;column-gap:1.3rem;margin:.1rem 0 .3rem 1.1rem;padding:0;line-height:1.35;}
+.rulesCols li{margin:.12rem 0;break-inside:avoid;}
+.rulesKey{margin:.3rem 0;font-size:.95em;}
+.rulesBlock .instrMotto{margin-top:.4rem;padding-top:.3rem;font-size:1.05em;border-top:1px solid var(--line);}
 .instrPage ol,.instrPage ul{margin:.3rem 0 .6rem 1.3rem;padding:0;line-height:1.5;}
 .instrPage li{margin:.25rem 0;}
 .instrPage h3{margin:.8rem 0 .2rem;font-size:1rem;}
@@ -119,11 +127,14 @@ td.dropNo{opacity:.5;}
 .settingsBlock{border:1px solid var(--line);border-radius:6px;padding:.7rem .9rem;margin-bottom:.8rem;background:var(--surface);}
 .settingsBlock h3{margin:.1rem 0 .5rem;font-size:1rem;}
 html[data-theme="dark"]{--ink:#e9e6dc;--paper:#141918;--line:#35413e;--slate:#a8b5ae;--chalk:#202927;--board:#0c1211;--accent:#e08f56;--danger:#e3796d;--surface:#1c2422;color-scheme:dark;}
-html[data-theme="dark"] .cell:not(.examcell):not(.tinted),html[data-theme="dark"] .tcell:not(.tinted){color:#1c2321;}
+html[data-theme="dark"] .cell:not(.tinted),html[data-theme="dark"] .tcell:not(.tinted){color:#1c2321;}
 html[data-theme="dark"] .cell,html[data-theme="dark"] .tcell{border-color:var(--paper);}
-html[data-theme="dark"] .cell:not(.examcell):not(.tinted) small,html[data-theme="dark"] .tcell:not(.tinted) small{color:#46554f;}
+html[data-theme="dark"] .cell:not(.tinted) small,html[data-theme="dark"] .tcell:not(.tinted) small{color:#46554f;}
 html[data-theme="dark"] th[style*="background"],html[data-theme="dark"] td[style*="background"]{color:#1c2321;}
-html[data-theme="dark"] .tab.active{background:var(--accent);color:#fff;}
+html[data-theme="dark"] .tab.active,html[data-theme="dark"] .mgmtTab.active,html[data-theme="dark"] .ovTab.active,html[data-theme="dark"] button.secondary.active{background:var(--accent);color:#1b1209;border-color:var(--accent);}
+html[data-theme="dark"] button.run{color:#1b1209;}
+html[data-theme="dark"] .stat b{color:var(--ink);}
+.cell:not(.tinted) .cohorttag{color:#8a3d0e;}
 html[data-theme="dark"] header{background:var(--board);}
 .print-page::after{content:var(--genDate,"");display:block;margin-top:.4rem;font-size:.72rem;color:var(--slate);}
 .examGridTable{width:100%;}
@@ -222,7 +233,8 @@ select,input{font-family:Helvetica,Arial,sans-serif;padding:.3rem;border:1px sol
   .panel{display:none !important;}
   #printArea{display:block !important;}
   .print-page{page-break-after:always;break-after:page;font-size:11px;}
-  .print-page::after{font-size:9.5px;margin-top:.3rem;}
+  .print-page::after{font-size:9.5px;margin-top:.3rem;break-before:avoid;page-break-before:avoid;}
+  .rulesBlock,.print-page .instrMotto{break-after:avoid;page-break-after:avoid;}
   .lhSchool{font-size:1.1rem !important;}
   .lhLogo{height:1.9rem !important;}
   .lhTerm{font-size:.8rem !important;}
@@ -251,18 +263,20 @@ select,input{font-family:Helvetica,Arial,sans-serif;padding:.3rem;border:1px sol
   .examList thead,.classgrid thead,.teachgrid thead,.examGridTable thead,.master thead{display:table-header-group;}
   .examList tr,.examList tbody.exEntry{page-break-inside:avoid;break-inside:avoid;}
   .print-page.onepage{page-break-inside:avoid;}
-  .print-page.instrPage{font-size:13px;}
-  .print-page.instrPage ol,.print-page.instrPage ul{font-size:13px;}
-  .print-page.instrPage .instrKey{font-size:12px;}
+  .print-page .rulesBlock{font-size:calc(var(--listFont,12px) - 1.5px);}
+  .print-page.instrPage{font-size:calc(var(--listFont,12px) + 1px);}
+  .print-page.instrPage ol,.print-page.instrPage ul{font-size:calc(var(--listFont,12px) + 1px);}
+  .print-page.instrPage .instrKey{font-size:var(--listFont,12px);}
   .cell,.tcell{break-inside:avoid;page-break-inside:avoid;}
   .printGridRow.stackPrint{display:block !important;}
   .printGridRow.stackPrint .printSubjCol{width:100% !important;max-width:100% !important;flex:none !important;display:block !important;margin-top:.7rem;}
   .printGridRow.stackPrint .printGridCol{width:100% !important;}
   .examGridTable th:first-child{width:17%;}
-  .examGridTable th,.examGridTable th small,.examGridTable th b{font-size:10.5px;}
+  .examGridTable th,.examGridTable th b{font-size:calc(var(--listFont,12px) - 1.5px);}
+  .print-page .examGridTable th small{font-size:calc(var(--listFont,12px) - 2px);}
   .examCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.3rem;}
-  .examCards .cell{margin:0 !important;padding:.25rem .4rem !important;font-size:10.5px;}
-  .examCards .cell small{font-size:10px;}
+  .examCards .cell{margin:0 !important;padding:.25rem .4rem !important;font-size:calc(var(--listFont,12px) - 1.5px);}
+  .examCards .cell small{font-size:calc(var(--listFont,12px) - 2px);}
   .roomLines{column-count:2;column-gap:.6rem;}
   .roomLines small{display:block;break-inside:avoid;}
   .examRegister tr{page-break-inside:avoid;}
@@ -686,9 +700,11 @@ select,input{font-family:Helvetica,Arial,sans-serif;padding:.3rem;border:1px sol
         <tr data-k="date"><td style="text-align:left;">"Timetable generated" line</td><td><select class="psAlign"><option value="left">Left align</option><option value="center">Centre</option><option value="right">Right align</option></select></td><td style="text-align:center;"><input type="checkbox" class="psUL" style="width:auto;"></td></tr>
       </table>
       <div class="row" style="margin-top:.6rem;">
-        <label>Text size in printed exam lists and registers<select id="listSizeSelect"><option value="normal">Normal</option><option value="large">Large</option><option value="xlarge">Extra large</option></select></label>
+        <label>Text size in printed exam lists, registers, duty sheets and rules<select id="listSizeSelect"><option value="normal">Normal (7.5 pt)</option><option value="large">Large (9 pt)</option><option value="xlarge">Extra large (10.5 pt)</option><option value="pt:12">Huge (12 pt)</option><option value="pt:14">Very huge (14 pt)</option><option value="pt:16">Giant (16 pt)</option><option value="pt:20">Maximum (20 pt)</option><option value="custom">Custom size…</option></select></label>
+        <label id="customSizeWrap" hidden>Size in points<input id="customSizePt" type="number" min="6" max="40" step="0.5" value="11" style="width:5rem;"></label>
         <label>Page orientation for prints<select id="orientSelect"><option value="landscape">Landscape</option><option value="portrait">Portrait</option></select></label>
       </div>
+      <label style="display:block;margin-top:.5rem;"><input type="checkbox" id="rulesOnPrintChk" checked style="width:auto;"> Print the rules and regulations on the exam timetables <small>(candidates' rules under candidate timetables; invigilators' rules under invigilator, supervisor and teacher timetables and the register)</small></label>
     </div>
     <div class="settingsBlock">
       <h3>Appearance</h3>
@@ -985,7 +1001,7 @@ function examEntries(){
   syncActiveEvent();
   if(!examEvents.length) return examResult?examResult.schedule:[];
   const list=examViewAll?examEvents:examEvents.filter(e=>e.id===activeEventId);
-  const out=[]; list.forEach(ev=>{ if(ev.result) ev.result.schedule.forEach(s=>{ s.eventName=ev.name; out.push(s); }); });
+  const out=[]; list.forEach(ev=>{ if(ev.result) ev.result.schedule.forEach(s=>{ s.eventName=ev.name; s.eventType=ev.type; out.push(s); }); });
   return out;
 }
 function allExamResults(){ syncActiveEvent(); const r=examEvents.map(e=>e.result).filter(Boolean); if(examResult&&!r.includes(examResult)) r.push(examResult); return r; }
@@ -1400,7 +1416,7 @@ let examSubjectSupervisor={}; // subject -> supervisor name
 let examAvoidSameSubject=true;
 let examSubjectGroup={};      // subject -> '' (auto) | 'core' | 'elective' | 'g:<option group>'
 let classGeneratedAt=0, examGeneratedAt=0;
-let schoolLogo='', academicYear='', academicTerm='', theme='auto', printListSize='large', printOrientation='landscape';
+let schoolLogo='', academicYear='', academicTerm='', theme='auto', printListSize='large', printOrientation='landscape', printRulesOnTimetables=true;
 let printStyle={school:{align:'left',underline:false},term:{align:'left',underline:false},head:{align:'left',underline:false},date:{align:'left',underline:false}};
 let examPerInvigilator=0;     // candidates per invigilator (0 = one invigilator per room)
 let classShortNames={};
@@ -1818,9 +1834,10 @@ function applySettings(){
     const st=printStyle[k]||{align:'left',underline:false}, a=al[st.align]||al.left;
     r.setProperty('--'+k+'Align',a[0]); r.setProperty('--'+k+'Justify',a[1]); r.setProperty('--'+k+'UL',st.underline?'underline':'none');
   });
-  r.setProperty('--listFont',({normal:'10px',large:'12px',xlarge:'14px'})[printListSize]||'12px');
+  r.setProperty('--listFont',listPx(printListSize)+'px');
+  const rchk=document.getElementById('rulesOnPrintChk'); if(rchk) rchk.checked=!!printRulesOnTimetables;
   applyPageOrientation(printOrientation); const osel=document.getElementById('orientSelect'); if(osel&&osel.value!==printOrientation) osel.value=printOrientation;
-  const lsel=document.getElementById('listSizeSelect'); if(lsel&&lsel.value!==printListSize) lsel.value=printListSize;
+  syncListSizeControls();
   const title=(schoolName.trim()||'Timetable')+' — Timetable Generator';
   const t=document.getElementById('appTitle'); if(t) t.textContent=title; document.title=title;
   const hl=document.getElementById('headerLogo'); if(hl){ if(schoolLogo){ hl.src=schoolLogo; hl.hidden=false; } else { hl.hidden=true; hl.removeAttribute('src'); } }
@@ -1845,8 +1862,13 @@ document.querySelectorAll('#printStyleTable tr[data-k]').forEach(tr=>{
   tr.querySelector('.psAlign').addEventListener('change',e=>{ printStyle[k].align=e.target.value; applySettings(); scheduleSave(); });
   tr.querySelector('.psUL').addEventListener('change',e=>{ printStyle[k].underline=e.target.checked; applySettings(); scheduleSave(); });
 });
+document.getElementById('rulesOnPrintChk').addEventListener('change',e=>{ printRulesOnTimetables=e.target.checked; scheduleSave(); });
 document.getElementById('orientSelect').addEventListener('change',e=>setPrintOrientation(e.target.value));
-document.getElementById('listSizeSelect').addEventListener('change',e=>{ printListSize=e.target.value; applySettings(); scheduleSave(); });
+document.getElementById('listSizeSelect').addEventListener('change',e=>{
+  if(e.target.value==='custom'){ const pt=Number(document.getElementById('customSizePt').value)||11; setPrintListSize('pt:'+pt); document.getElementById('customSizeWrap').hidden=false; }
+  else setPrintListSize(e.target.value);
+});
+document.getElementById('customSizePt').addEventListener('change',e=>{ const pt=Math.min(40,Math.max(6,Number(e.target.value)||11)); e.target.value=pt; setPrintListSize('pt:'+pt); });
 document.getElementById('themeSelect').addEventListener('change',e=>{ theme=e.target.value; applySettings(); scheduleSave(); });
 document.getElementById('themeToggleBtn').addEventListener('click',()=>{
   const isDark=document.documentElement.getAttribute('data-theme')==='dark';
@@ -3998,6 +4020,20 @@ function withLetterhead(html){
   const lh=letterheadHtml(); if(!lh) return html;
   return html.replace(/<div class="print-page([^"]*)">/g,m=>m+lh);
 }
+function listSizeSteps(){ return [['normal','Normal (7.5 pt)'],['large','Large (9 pt)'],['xlarge','Extra large (10.5 pt)'],['pt:12','Huge (12 pt)'],['pt:14','Very huge (14 pt)'],['pt:16','Giant (16 pt)'],['pt:20','Maximum (20 pt)']]; }
+function listPx(v){
+  if(v==='normal') return 10; if(v==='xlarge') return 14;
+  const m=/^pt:([\d.]+)$/.exec(String(v)); if(m) return Math.round(Math.min(40,Math.max(6,Number(m[1])))*96/72*10)/10;
+  return 12;
+}
+function setPrintListSize(v){ printListSize=(v==='normal'||v==='large'||v==='xlarge'||/^pt:[\d.]+$/.test(v))?v:'large'; applySettings(); scheduleSave(); }
+function syncListSizeControls(){
+  const known=listSizeSteps().some(x=>x[0]===printListSize);
+  const sel=document.getElementById('listSizeSelect'); if(sel){ const want=known?printListSize:'custom'; if(sel.value!==want) sel.value=want; }
+  const wrap=document.getElementById('customSizeWrap'), inp=document.getElementById('customSizePt');
+  if(wrap) wrap.hidden=known; if(inp&&!known){ const m=/^pt:([\d.]+)$/.exec(printListSize); if(m&&Number(inp.value)!==Number(m[1])) inp.value=m[1]; }
+  const ps=document.getElementById('previewSize'); if(ps){ if(!ps.options.length) ps.innerHTML=listSizeSteps().map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')+'<option value="custom">Custom (see Settings)</option>'; ps.value=known?printListSize:'custom'; }
+}
 function applyPageOrientation(o){
   o=(o==='portrait')?'portrait':'landscape';
   let st=document.getElementById('pageOrientStyle');
@@ -4012,9 +4048,11 @@ function openPreview(title, htmlFn, rawPrint){
   const note=(!rawPrint&&ts)?`<p class="legend" style="margin:.5rem 0 0;">Timetable generated: ${fmtGenDate(ts)}</p>`:'';
   showModal(`<h3>${title}</h3>${rawPrint?withLetterhead(htmlFn()):htmlFn()}${note}
     <div class="actions"><label style="display:inline-flex;align-items:center;gap:.35rem;font-size:.85rem;">Page <select id="previewOrient" onchange="setPrintOrientation(this.value)" style="width:auto;"><option value="landscape">Landscape</option><option value="portrait">Portrait</option></select></label>
+    <label style="display:inline-flex;align-items:center;gap:.35rem;font-size:.85rem;">Text <select id="previewSize" onchange="if(this.value!=='custom') setPrintListSize(this.value)" style="width:auto;"></select></label>
     <button class="run" onclick="printPreview()">Print</button>
     <button class="secondary" onclick="closeModal()">Close</button></div>`, true);
   const po=document.getElementById('previewOrient'); if(po) po.value=printOrientation;
+  syncListSizeControls();
 }
 // Shrinks a timetable page only when it really would not fit one sheet. It lays the page out in a hidden frame
 // with the print rules switched on, measures it, and applies a zoom (never below 82%, so text stays readable).
@@ -4038,6 +4076,7 @@ function fitPrintPages(){
       const fpages=[...doc.querySelectorAll('.print-page')];
       cand.forEach(page=>{
         const fp=fpages[pages.indexOf(page)]; if(!fp) return;
+        if(page.classList.contains('onepage')){ fp.style.zoom=1; if(fp.getBoundingClientRect().height>H) page.classList.remove('onepage'); return; }
         const stackRow=fp.querySelector('.printGridRow.stackPrint');
         if(stackRow){
           const col=stackRow.querySelector('.printGridCol'), real=page.querySelector('.printGridRow.stackPrint .printGridCol');
@@ -4055,6 +4094,7 @@ function fitPrintPages(){
           z=Math.max(PRINT_MIN_ZOOM,z*Math.min(0.97,H/h));
         }
         if(fits&&z<1) page.style.zoom=z.toFixed(3);   // otherwise keep full size and let it run onto the next sheet
+        if(!fits&&page.classList.contains('onepage')) page.classList.remove('onepage');
       });
     } finally { fr.remove(); }
   }catch(e){ /* printing still works without fitting */ }
@@ -4598,8 +4638,28 @@ function examFlatRows(rows){
   }).join('');
   return `<table class="examList">${head}${body}</table>`;
 }
-function examListPage(title, rows, note){
-  return `<div class="print-page listPage"><h2>${title}</h2>${rows.length?examFlatRows(rows):'<p>No exam papers.</p>'}${note?`<p class="legend">${note}</p>`:''}</div>`;
+function typesOfEntries(entries){ const t=[...new Set((entries||[]).map(x=>x.eventType).filter(Boolean))]; return t.length?t:[currentExamType()]; }
+function rulesBlockOne(type, aud, label){
+  const I=instrFor(type), A=I[aud];
+  if(!A.rules.length&&!A.dos.length&&!A.donts.length) return '';
+  const title=aud==='inv'?'RULES AND REGULATIONS FOR INVIGILATORS':'RULES AND REGULATIONS FOR CANDIDATES';
+  const key=I.roomKey.filter(r=>r.rooms||r.place).map(r=>`<b>${escText(r.rooms)}</b>: ${escText(r.place)}`).join(' &nbsp;·&nbsp; ');
+  const ol=l=>`<ol class="rulesCols">${l.map(x=>`<li>${escText(x)}</li>`).join('')}</ol>`, ul=l=>`<ul class="rulesCols">${l.map(x=>`<li>${escText(x)}</li>`).join('')}</ul>`;
+  return `<div class="rulesBlock"><h3>${title}${label?` <small>(${escText(label)})</small>`:''}</h3>`+
+    (A.rules.length?ol(A.rules):'')+(A.dos.length?`<h4>DO'S</h4>${ul(A.dos)}`:'')+(A.donts.length?`<h4>DON'TS</h4>${ul(A.donts)}`:'')+
+    (key?`<p class="rulesKey"><b>KEY</b> — ${key}</p>`:'')+(I.motto?`<p class="instrMotto">${escText(I.motto)}</p>`:'')+`</div>`;
+}
+// types whose text is identical share one block; different texts are shown one after the other, each labelled
+function rulesBlockHtml(aud, types){
+  if(!printRulesOnTimetables) return '';
+  const list=[...new Set(types&&types.length?types:[currentExamType()])];
+  const sig=t=>{ const I=instrFor(t); return JSON.stringify([I[aud],I.roomKey,I.motto]); };
+  const groups={}; list.forEach(t=>{ (groups[sig(t)]=groups[sig(t)]||[]).push(t); });
+  const many=Object.keys(groups).length>1;
+  return Object.values(groups).map(ts=>rulesBlockOne(ts[0],aud,many?ts.join(' / '):'')).join('');
+}
+function examListPage(title, rows, note, aud){
+  return `<div class="print-page listPage"><h2>${title}</h2>${rows.length?examFlatRows(rows):'<p>No exam papers.</p>'}${note?`<p class="legend">${note}</p>`:''}${rows.length?rulesBlockHtml(aud||'cand',typesOfEntries(rows)):''}</div>`;
 }
 function personDuties(name){
   const duties=[], all=examEntries();
@@ -4630,7 +4690,7 @@ function personDutyTable(name){
 function personDutyPage(name){
   const t=personDutyTable(name);
   if(!t) return '';
-  return `<div class="print-page onepage"><h2>${name} — Exam duties</h2>${t}</div>`;
+  return `<div class="print-page onepage"><h2>${name} — Exam duties</h2>${t}${rulesBlockHtml('inv',typesOfEntries(personDuties(name).map(d=>d.s)))}</div>`;
 }
 function buildExamRegister(){
   const rows=[]; let lastDate=null; const multi=multiEventView();
@@ -4647,7 +4707,7 @@ function buildExamRegister(){
     });
   });
   return `<div class="print-page listPage"><h2>Exam Timetable — Summary Register</h2>
-    <table class="examList examRegister"><thead><tr>${multi?'<th>Exam</th>':''}<th>Date</th><th>Time &amp; session</th><th>Subject</th><th>Form</th><th>Room</th><th>Candidates</th><th>Invigilator</th><th class="sig">Invigilator's signature</th><th>Supervisor</th><th class="sig">Supervisor's signature</th><th>Present</th><th>Late</th><th>Absent</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+    <table class="examList examRegister"><thead><tr>${multi?'<th>Exam</th>':''}<th>Date</th><th>Time &amp; session</th><th>Subject</th><th>Form</th><th>Room</th><th>Candidates</th><th>Invigilator</th><th class="sig">Invigilator's signature</th><th>Supervisor</th><th class="sig">Supervisor's signature</th><th>Present</th><th>Late</th><th>Absent</th></tr></thead><tbody>${rows.join('')}</tbody></table>${rulesBlockHtml('inv',typesOfEntries(examEntriesSorted()))}</div>`;
 }
 document.getElementById('printExam').addEventListener('click',()=>{
   if(!examResult && !examEvents.some(e=>e.result)){ alert('Generate the exam timetable first.'); return; }
@@ -4705,7 +4765,7 @@ function buildExamPrintContent(scope){
     return teacherList().map(t=>{
       const pairs=new Set(); curriculum.filter(c=>c.teacher_name===t).forEach(c=>[c.class_name,...(c.joint_classes||[])].forEach(cl=>pairs.add(c.subject+'|'+formOf(cl))));
       const rows=examEntriesSorted((s,e)=>pairs.has(e.key));
-      return rows.length?examListPage(t+' — Exam timetable (papers in your subjects)',rows):'';
+      return rows.length?examListPage(t+' — Exam timetable (papers in your subjects)',rows,'','inv'):'';
     }).join('') || '<div class="print-page"><p>No exam papers found for any teacher.</p></div>';
   }
   if(scope==='byDuty'){
@@ -4723,8 +4783,8 @@ function buildExamPrintContent(scope){
     return [...new Set(exams.map(e=>e.subject))].map(sub=>examListPage(sub+' — Exam timetable', examEntriesSorted((s,e)=>e.subject===sub))).join('');
   }
   const evs=examViewAll?examEvents.filter(e=>e.result):[activeEvent()].filter(x=>x&&x.result);
-  if(evs.length) return evs.map(ev=>`<div class="print-page"><h2>Exam Timetable — ${escText(ev.name)}</h2>${withEvent(ev,()=>buildExamGridTable(null))}</div>`).join('');
-  return `<div class="print-page"><h2>Exam Timetable — All Sessions</h2>${buildExamGridTable(null)}</div>`;
+  if(evs.length) return evs.map(ev=>`<div class="print-page listPage"><h2>Exam Timetable — ${escText(ev.name)}</h2>${withEvent(ev,()=>buildExamGridTable(null))}${rulesBlockHtml('cand',[ev.type])}</div>`).join('');
+  return `<div class="print-page listPage"><h2>Exam Timetable — All Sessions</h2>${buildExamGridTable(null)}${rulesBlockHtml('cand',[currentExamType()])}</div>`;
 }
 document.getElementById('csvExam').addEventListener('click',()=>{
   if(!examEntries().length){ alert('Generate the exam timetable first.'); return; }
@@ -4754,7 +4814,7 @@ function collectState(){
     nextCurriculumId, nextRoomId, nextBlockId,
     subjectRoster, subjectShortNames, subjectExaminable, teacherShortNames,
     classGroups, nextGroupId, hideBlockLabelsOnPrint, cohortRoster, schoolName, departments,
-    examCandidates, examSubjectSupervisor, examAvoidSameSubject, examSubjectGroup, examPerInvigilator, classShortNames, classGeneratedAt, examGeneratedAt, colorSlots, schoolLogo, academicYear, academicTerm, theme, printListSize, printOrientation, examTypeInvigilators, examInstructions, printStyle, examModel:2
+    examCandidates, examSubjectSupervisor, examAvoidSameSubject, examSubjectGroup, examPerInvigilator, classShortNames, classGeneratedAt, examGeneratedAt, colorSlots, schoolLogo, academicYear, academicTerm, theme, printListSize, printOrientation, printRulesOnTimetables, examTypeInvigilators, examInstructions, printStyle, examModel:2
   };
 }
 let saveTimer=null;
@@ -4802,7 +4862,7 @@ function applyState(st){
   examSubjectGroup=st.examSubjectGroup||{};
   classGeneratedAt=Number(st.classGeneratedAt)||0;
   colorSlots=(st.colorSlots&&st.colorSlots.c)?st.colorSlots:{c:{},s:{}};
-  schoolLogo=st.schoolLogo||''; academicYear=st.academicYear||''; academicTerm=st.academicTerm||''; theme=st.theme||'auto'; printListSize=st.printListSize||'large'; printOrientation=st.printOrientation==='portrait'?'portrait':'landscape'; examTypeInvigilators=st.examTypeInvigilators||{}; examInstructions=st.examInstructions||{};
+  schoolLogo=st.schoolLogo||''; academicYear=st.academicYear||''; academicTerm=st.academicTerm||''; theme=st.theme||'auto'; printListSize=st.printListSize||'large'; printOrientation=st.printOrientation==='portrait'?'portrait':'landscape'; printRulesOnTimetables=st.printRulesOnTimetables!==false; examTypeInvigilators=st.examTypeInvigilators||{}; examInstructions=st.examInstructions||{};
   if(st.printStyle) printStyle=Object.assign({},printStyle,st.printStyle);
   examGeneratedAt=Number(st.examGeneratedAt)||0;
   classShortNames=st.classShortNames||{};
