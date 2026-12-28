@@ -707,6 +707,13 @@ select,input{font-family:Helvetica,Arial,sans-serif;padding:.3rem;border:1px sol
       <label style="display:block;margin-top:.5rem;"><input type="checkbox" id="rulesOnPrintChk" checked style="width:auto;"> Print the rules and regulations on the exam timetables <small>(candidates' rules under candidate timetables; invigilators' rules under invigilator, supervisor and teacher timetables and the register)</small></label>
     </div>
     <div class="settingsBlock">
+      <h3>Columns in printed exam timetables</h3>
+      <p class="legend" style="margin-top:0;">Tick the columns you want on each kind of exam print. You can also change them on the print preview itself and see the result straight away. At least one column must stay ticked.</p>
+      <div id="examColsSettings"></div>
+      <p class="status" id="examColsMsg" style="margin:.3rem 0;"></p>
+      <div class="actions"><button class="secondary" id="examColsReset" type="button">Show every column</button></div>
+    </div>
+    <div class="settingsBlock">
       <h3>Appearance</h3>
       <div class="row">
         <label>Theme<select id="themeSelect"><option value="auto">Match my device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
@@ -920,6 +927,7 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
 
 let examLayoutEvent=null;
 let examTypeInvigilators={}, examInstructions={};
+let examPrintCols={}, examPrintMode=false, examGridPrintCols=null;
 let examEvents=[], activeEventId=null, nextEventId=1, nextExamSlotId=1, examViewAll=true;
 const EXAM_TYPE_DAYS={'Class test':2,'Quiz':1,'Mid-semester':5,'Semester':10,'Project':3,'Practical':3};
 function normPGname(v){ return v?String(v).trim().toLowerCase():null; }
@@ -1836,6 +1844,7 @@ function applySettings(){
   });
   r.setProperty('--listFont',listPx(printListSize)+'px');
   const rchk=document.getElementById('rulesOnPrintChk'); if(rchk) rchk.checked=!!printRulesOnTimetables;
+  examColsRenderSettings();
   applyPageOrientation(printOrientation); const osel=document.getElementById('orientSelect'); if(osel&&osel.value!==printOrientation) osel.value=printOrientation;
   syncListSizeControls();
   const title=(schoolName.trim()||'Timetable')+' — Timetable Generator';
@@ -1862,6 +1871,7 @@ document.querySelectorAll('#printStyleTable tr[data-k]').forEach(tr=>{
   tr.querySelector('.psAlign').addEventListener('change',e=>{ printStyle[k].align=e.target.value; applySettings(); scheduleSave(); });
   tr.querySelector('.psUL').addEventListener('change',e=>{ printStyle[k].underline=e.target.checked; applySettings(); scheduleSave(); });
 });
+document.getElementById('examColsReset').addEventListener('click',()=>{ examPrintCols={}; scheduleSave(); examColsRenderSettings(); if(previewCurrent&&previewCurrent.opts&&previewCurrent.opts.cols&&document.getElementById('modalBox').querySelector('.colsRow')) openPreview(previewCurrent.title,previewCurrent.htmlFn,previewCurrent.rawPrint,previewCurrent.opts); });
 document.getElementById('rulesOnPrintChk').addEventListener('change',e=>{ printRulesOnTimetables=e.target.checked; scheduleSave(); });
 document.getElementById('orientSelect').addEventListener('change',e=>setPrintOrientation(e.target.value));
 document.getElementById('listSizeSelect').addEventListener('change',e=>{
@@ -4042,11 +4052,53 @@ function applyPageOrientation(o){
   document.documentElement.setAttribute('data-orient',o);
 }
 function setPrintOrientation(v){ printOrientation=(v==='portrait')?'portrait':'landscape'; applySettings(); scheduleSave(); }
-function openPreview(title, htmlFn, rawPrint){
-  previewCurrent={title,htmlFn,rawPrint};
+// ================= which columns appear in the printed exam timetables =================
+function examColDefs(){ return {
+  list:[['exam','Exam (schedule name — only when several schedules are printed)'],['date','Date'],['time','Time & session'],['subject','Subject'],['form','Form'],['candidates','Candidates'],['room','Room'],['invigilators','Invigilators'],['supervisor','Supervisor']],
+  register:[['exam','Exam (schedule name — only when several schedules are printed)'],['date','Date'],['time','Time & session'],['subject','Subject'],['form','Form'],['room','Room'],['candidates','Candidates'],['invigilator','Invigilator'],['invSig',"Invigilator's signature"],['supervisor','Supervisor'],['supSig',"Supervisor's signature"],['present','Present'],['late','Late'],['absent','Absent']],
+  duty:[['exam','Exam (schedule name — only when several schedules are printed)'],['date','Date'],['time','Time & session'],['role','Role'],['subject','Subject'],['form','Form'],['room','Room'],['candidates','Candidates']],
+  grid:[['form','Form tag'],['candidates','Candidates'],['rooms','Rooms'],['invigilators','Invigilators'],['supervisor','Paper supervisor'],['sessionSupervisor','Session supervisor (under the date)']]
+}; }
+function examColFamilyName(f){ return {list:'Exam lists (by form, class, subject, day, department, teacher)',register:'Summary register',duty:'Invigilator, supervisor and teacher duty sheets',grid:'All-sessions timetable'}[f]; }
+function storedExamCols(fam){ const o={}; examColDefs()[fam].forEach(([k])=>{ o[k]=true; }); return Object.assign(o,examPrintCols[fam]||{}); }
+function colsOf(fam){ if(examPrintMode) return storedExamCols(fam); const o={}; examColDefs()[fam].forEach(([k])=>{ o[k]=true; }); return o; }
+function setExamCol(fam,key,val){
+  const cur=storedExamCols(fam); cur[key]=!!val;
+  if(!examColDefs()[fam].some(([k])=>k!=='exam'&&cur[k]!==false)) return false;   // at least one real column must stay (the schedule-name column only shows when several schedules are printed)
+  examPrintCols[fam]=cur; scheduleSave(); return true;
+}
+function examScopeFamily(scope){
+  if(scope==='summary') return 'register';
+  if(['byInvigilator','bySupervisor','byDuty'].includes(scope)) return 'duty';
+  if(scope==='all') return 'grid';
+  if(String(scope).startsWith('instr')) return null;
+  return 'list';
+}
+function colsRowHtml(fam){
+  const cur=storedExamCols(fam);
+  return `<div class="colsRow" style="margin:.5rem 0 .2rem;font-size:.85rem;"><b>Columns:</b> `+examColDefs()[fam].map(([k,l])=>`<label style="display:inline-flex;gap:.25rem;align-items:center;margin-right:.7rem;"><input type="checkbox" class="pvCol" data-fam="${fam}" data-key="${k}" ${cur[k]!==false?'checked':''} style="width:auto;"> ${escText(l.replace(/ \(.*$/,''))}</label>`).join('')+`</div>`;
+}
+function examColsRenderSettings(){
+  const box=document.getElementById('examColsSettings'); if(!box) return;
+  const defs=examColDefs();
+  box.innerHTML=Object.keys(defs).map(fam=>{ const cur=storedExamCols(fam);
+    return `<div style="margin:.5rem 0;"><b>${examColFamilyName(fam)}</b><div style="display:flex;flex-wrap:wrap;gap:.3rem 1rem;margin-top:.2rem;">`+defs[fam].map(([k,l])=>`<label style="display:inline-flex;gap:.25rem;align-items:center;font-size:.85rem;"><input type="checkbox" class="exColChk" data-fam="${fam}" data-key="${k}" ${cur[k]!==false?'checked':''} style="width:auto;"> ${escText(l)}</label>`).join('')+`</div></div>`; }).join('');
+}
+function printGrid(fn){ const prev=examGridPrintCols; examGridPrintCols=colsOf('grid'); try{ return fn(); } finally{ examGridPrintCols=prev; } }
+document.addEventListener('change',e=>{
+  const t=e.target; if(!t||!t.classList) return;
+  if(t.classList.contains('exColChk')){ if(!setExamCol(t.dataset.fam,t.dataset.key,t.checked)){ t.checked=true; const m=document.getElementById('examColsMsg'); if(m) m.textContent='At least one column must stay ticked.'; } else { const m=document.getElementById('examColsMsg'); if(m) m.textContent=''; } }
+  else if(t.classList.contains('pvCol')){
+    if(!setExamCol(t.dataset.fam,t.dataset.key,t.checked)){ t.checked=true; return; }
+    if(previewCurrent) openPreview(previewCurrent.title,previewCurrent.htmlFn,previewCurrent.rawPrint,previewCurrent.opts);
+  }
+});
+function openPreview(title, htmlFn, rawPrint, opts){
+  previewCurrent={title,htmlFn,rawPrint,opts};
   const ts=setGenDateVar(title);
   const note=(!rawPrint&&ts)?`<p class="legend" style="margin:.5rem 0 0;">Timetable generated: ${fmtGenDate(ts)}</p>`:'';
   showModal(`<h3>${title}</h3>${rawPrint?withLetterhead(htmlFn()):htmlFn()}${note}
+    ${opts&&opts.cols?colsRowHtml(opts.cols):''}
     <div class="actions"><label style="display:inline-flex;align-items:center;gap:.35rem;font-size:.85rem;">Page <select id="previewOrient" onchange="setPrintOrientation(this.value)" style="width:auto;"><option value="landscape">Landscape</option><option value="portrait">Portrait</option></select></label>
     <label style="display:inline-flex;align-items:center;gap:.35rem;font-size:.85rem;">Text <select id="previewSize" onchange="if(this.value!=='custom') setPrintListSize(this.value)" style="width:auto;"></select></label>
     <button class="run" onclick="printPreview()">Print</button>
@@ -4434,7 +4486,7 @@ function buildExamGridTable(filterFn, withSlotAttr){
       if(!slot) return;
       const items=examResult.schedule.filter(x=>x.slotId===slot.id && (!filterFn||filterFn(x)));
       const slotAttr=withSlotAttr?` data-slot="${slot.id}"`:'';
-      html+=`<tr><th style="background:${dayColor}">${slotLabel(slot)}${supervisorBlockHtml(slot.id,withSlotAttr)}</th><td style="background:${dayColor}"${slotAttr}>`+'<div class="examCards">'+items.map(it=>examCellHtml(it,withSlotAttr)).join('')+'</div></td></tr>';
+      html+=`<tr><th style="background:${dayColor}">${slotLabel(slot)}${(examGridPrintCols&&!examGridPrintCols.sessionSupervisor)?'':supervisorBlockHtml(slot.id,withSlotAttr)}</th><td style="background:${dayColor}"${slotAttr}>`+'<div class="examCards">'+items.map(it=>examCellHtml(it,withSlotAttr)).join('')+'</div></td></tr>';
     });
   }
   const customColor=colorForKey('examday-custom');
@@ -4468,6 +4520,7 @@ function supervisorFor(s){
 function examCandidatesTotal(s){ return s.roomAssignments.reduce((a,r)=>a+r.studentCount,0); }
 function examCellHtml(s, interactive){
   const exam=exams.find(e=>e.id===s.examId);
+  const G=(!interactive&&examGridPrintCols)?examGridPrintCols:null;
   const roomLines=s.roomAssignments.map(r=>{
     const list=s.invigilators.map((iv,ix)=>({iv,ix})).filter(x=>x.iv.roomId===r.roomId);
     const who=list.length?list.map(({iv,ix})=>{
@@ -4477,13 +4530,14 @@ function examCellHtml(s, interactive){
       const attOpts=Object.keys(ATT_LABEL).map(k=>`<option value="${k}" ${k===(iv.status||'')?'selected':''}>${ATT_LABEL[k]}</option>`).join('');
       return `${teacherLink(iv.name)} <select class="invigAttSelect att-${iv.status||'none'}" data-examid="${s.examId}" data-slot="${s.slotId}" data-ii="${ix}">${attOpts}</select>`;
     }).join('<br>'):'⚠ needs invigilator';
+    if(G){ const lab=G.rooms?`<b>${roomName(r.roomId)}</b> (${r.studentCount})`:'', nm=G.invigilators?who:''; if(!lab&&!nm) return ''; return `<small>${lab}${lab&&nm?' — ':''}${nm}</small>`; }
     return `<small><b>${roomName(r.roomId)}</b> (${r.studentCount}) — ${who}</small>`;
   }).join('');
   const sv=supervisorFor(s);
   const dot=`<span class="subjectdot" style="background:${colorForKey(exam.form)}"></span>`;
   return `<div class="cell examcell" style="background:${subjectColorForKey(exam.subject)}3d" draggable="true" data-examid="${s.examId}" data-slot="${s.slotId}">
     <button class="editbtn" onclick="event.stopPropagation();openExamEdit(${s.examId},${s.slotId})">✎</button>
-    ${dot}${subjectLink(exam.subject)} <span class="cohorttag">${exam.form}</span><small>${examCandidatesTotal(s)} candidates</small><div class="roomLines">${roomLines}</div><small>Supervisor: ${sv.name?teacherLink(sv.name):'—'}</small></div>`;
+    ${dot}${subjectLink(exam.subject)}${(!G||G.form)?` <span class="cohorttag">${exam.form}</span>`:''}${(!G||G.candidates)?`<small>${examCandidatesTotal(s)} candidates</small>`:''}${roomLines.trim()?`<div class="roomLines">${roomLines}</div>`:''}${(!G||G.supervisor)?`<small>Supervisor: ${sv.name?teacherLink(sv.name):'—'}</small>`:''}</div>`;
 }
 let nextCustomSlotId=-1;
 function moveExamToCustomDate(examId, fromSlotId){
@@ -4623,20 +4677,24 @@ function roomsAndInvigText(s){
 }
 function examFlatRows(rows){
   const sorted=rows.slice().sort((a,b)=>slotParts(a.slotId).key.localeCompare(slotParts(b.slotId).key));
-  const multi=multiEventView();
-  const head='<thead><tr>'+(multi?'<th>Exam</th>':'')+'<th>Date</th><th>Time &amp; session</th><th>Subject</th><th>Form</th><th>Candidates</th><th>Room</th><th>Invigilators</th><th>Supervisor</th></tr></thead>';
+  const multi=multiEventView(), C=colsOf('list');
+  const showExam=multi&&C.exam, perRoom=!!C.room, showInv=!!C.invigilators;
+  const head=[showExam?'<th>Exam</th>':'',C.date?'<th>Date</th>':'',C.time?'<th>Time &amp; session</th>':'',C.subject?'<th>Subject</th>':'',C.form?'<th>Form</th>':'',C.candidates?'<th>Candidates</th>':'',perRoom?'<th>Room</th>':'',showInv?'<th>Invigilators</th>':'',C.supervisor?'<th>Supervisor</th>':''].join('');
   const body=sorted.map(s=>{
     const exam=exams.find(e=>e.id===s.examId), p=slotParts(s.slotId), sv=supervisorFor(s);
-    const rs=s.roomAssignments.length?s.roomAssignments:[null], n=rs.length, span=n>1?` rowspan="${n}"`:'';
+    const rs=perRoom?(s.roomAssignments.length?s.roomAssignments:[null]):[null], n=rs.length, span=n>1?` rowspan="${n}"`:'';
     const trs=rs.map((ra,i)=>{
-      const names=ra?s.invigilators.filter(x=>x.roomId===ra.roomId).map(x=>x.name||'—'):[];
-      const lead=i===0?`${multi?`<td${span}>${escText(s.eventName||'')}</td>`:''}<td${span}>${p.date}</td><td${span}>${p.session}${p.time?'<br>'+p.time:''}</td><td${span}><b>${exam.subject}</b></td><td${span}>${exam.form}</td><td${span}>${examCandidatesTotal(s)}</td>`:'';
-      const tail=i===0?`<td${span}>${sv.name?escText(sv.name):'—'}</td>`:'';
-      return `<tr>${lead}<td>${ra?escText(roomName(ra.roomId))+' ('+ra.studentCount+')':'—'}</td><td>${names.length?names.map(escText).join('<br>'):'—'}</td>${tail}</tr>`;
+      const first=i===0;
+      const names=ra?s.invigilators.filter(x=>x.roomId===ra.roomId).map(x=>x.name||'—'):[...new Set(s.invigilators.map(x=>x.name||'—'))];
+      const lead=first?[showExam?`<td${span}>${escText(s.eventName||'')}</td>`:'',C.date?`<td${span}>${p.date}</td>`:'',C.time?`<td${span}>${p.session}${p.time?'<br>'+p.time:''}</td>`:'',C.subject?`<td${span}><b>${exam.subject}</b></td>`:'',C.form?`<td${span}>${exam.form}</td>`:'',C.candidates?`<td${span}>${examCandidatesTotal(s)}</td>`:''].join(''):'';
+      const roomCell=perRoom?`<td>${ra?escText(roomName(ra.roomId))+' ('+ra.studentCount+')':'—'}</td>`:'';
+      const invCell=showInv?`<td>${names.length?names.map(escText).join('<br>'):'—'}</td>`:'';
+      const tail=(first&&C.supervisor)?`<td${span}>${sv.name?escText(sv.name):'—'}</td>`:'';
+      return `<tr>${lead}${roomCell}${invCell}${tail}</tr>`;
     }).join('');
     return `<tbody class="exEntry">${trs}</tbody>`;
   }).join('');
-  return `<table class="examList">${head}${body}</table>`;
+  return `<table class="examList"><thead><tr>${head}</tr></thead>${body}</table>`;
 }
 function typesOfEntries(entries){ const t=[...new Set((entries||[]).map(x=>x.eventType).filter(Boolean))]; return t.length?t:[currentExamType()]; }
 function rulesBlockOne(type, aud, label){
@@ -4680,11 +4738,12 @@ function personDuties(name){
 function personDutyTable(name){
   const duties=personDuties(name);
   if(!duties.length) return '';
-  const multi=multiEventView();
+  const multi=multiEventView(), C=colsOf('duty'), showExam=multi&&C.exam;
+  const head=[showExam?'<th>Exam</th>':'',C.date?'<th>Date</th>':'',C.time?'<th>Time &amp; session</th>':'',C.role?'<th>Role</th>':'',C.subject?'<th>Subject</th>':'',C.form?'<th>Form</th>':'',C.room?'<th>Room</th>':'',C.candidates?'<th>Candidates</th>':''].join('');
   const body=duties.map(d=>{ const p=slotParts(d.s.slotId);
-    return `<tr>${multi?`<td>${escText(d.s.eventName||'')}</td>`:''}<td>${p.date}</td><td>${p.session}${p.time?' · '+p.time:''}</td><td><b>${d.role}</b></td><td>${d.subjectText||d.exam.subject}</td><td>${d.formText||d.exam.form}</td><td>${d.room}</td><td>${d.cand}</td></tr>`; }).join('');
+    return `<tr>${showExam?`<td>${escText(d.s.eventName||'')}</td>`:''}${C.date?`<td>${p.date}</td>`:''}${C.time?`<td>${p.session}${p.time?' · '+p.time:''}</td>`:''}${C.role?`<td><b>${d.role}</b></td>`:''}${C.subject?`<td>${d.subjectText||d.exam.subject}</td>`:''}${C.form?`<td>${d.formText||d.exam.form}</td>`:''}${C.room?`<td>${d.room}</td>`:''}${C.candidates?`<td>${d.cand}</td>`:''}</tr>`; }).join('');
   const inv=duties.filter(d=>d.role==='Invigilator').length, sup=duties.filter(d=>d.role==='Supervisor').length;
-  return `<table class="examList compact"><tr>${multi?'<th>Exam</th>':''}<th>Date</th><th>Time &amp; session</th><th>Role</th><th>Subject</th><th>Form</th><th>Room</th><th>Candidates</th></tr>${body}</table>
+  return `<table class="examList compact"><tr>${head}</tr>${body}</table>
     <p class="legend footnote">${inv} invigilation${inv===1?'':'s'}${sup?` and ${sup} supervision${sup===1?'':'s'}`:''}.</p>`;
 }
 function personDutyPage(name){
@@ -4693,26 +4752,29 @@ function personDutyPage(name){
   return `<div class="print-page onepage"><h2>${name} — Exam duties</h2>${t}${rulesBlockHtml('inv',typesOfEntries(personDuties(name).map(d=>d.s)))}</div>`;
 }
 function buildExamRegister(){
-  const rows=[]; let lastDate=null; const multi=multiEventView();
+  const C=colsOf('register'), multi=multiEventView(), showExam=multi&&C.exam;
+  const gran=(C.invigilator||C.invSig||C.present||C.late||C.absent)?'inv':(C.room?'room':'entry');
+  const head=[showExam?'<th>Exam</th>':'',C.date?'<th>Date</th>':'',C.time?'<th>Time &amp; session</th>':'',C.subject?'<th>Subject</th>':'',C.form?'<th>Form</th>':'',C.room?'<th>Room</th>':'',C.candidates?'<th>Candidates</th>':'',C.invigilator?'<th>Invigilator</th>':'',C.invSig?'<th class="sig">Invigilator\'s signature</th>':'',C.supervisor?'<th>Supervisor</th>':'',C.supSig?'<th class="sig">Supervisor\'s signature</th>':'',C.present?'<th>Present</th>':'',C.late?'<th>Late</th>':'',C.absent?'<th>Absent</th>':''].join('');
+  const rows=[]; let lastDate=null;
   examEntriesSorted().forEach(s=>{
     const exam=exams.find(e=>e.id===s.examId), p=slotParts(s.slotId), sv=supervisorFor(s);
-    s.roomAssignments.forEach(ra=>{
-      const list=s.invigilators.filter(i=>i.roomId===ra.roomId);
-      (list.length?list:[{name:null,status:''}]).forEach(iv=>{
-        const st=iv.status||'';
-        const box=k=>st===k?'&#9745;':'&#9744;';
-        rows.push(`<tr class="${p.date!==lastDate?'dayStart':''}">${multi?`<td>${escText(s.eventName||'')}</td>`:''}<td>${p.date}</td><td>${p.session}${p.time?'<br>'+p.time:''}</td><td>${exam.subject}</td><td>${exam.form}</td><td>${roomName(ra.roomId)}</td><td>${ra.studentCount}</td><td>${iv.name||'—'}</td><td class="sig"></td><td>${sv.name||'—'}</td><td class="sig"></td><td class="chk">${box('present')}</td><td class="chk">${box('late')}</td><td class="chk">${box('absent')}</td></tr>`);
-        lastDate=p.date;
-      });
+    const units=[];
+    if(gran==='inv') s.roomAssignments.forEach(ra=>{ const list=s.invigilators.filter(i=>i.roomId===ra.roomId); (list.length?list:[{name:null,status:''}]).forEach(iv=>units.push({ra,iv})); });
+    else if(gran==='room') s.roomAssignments.forEach(ra=>units.push({ra,iv:null}));
+    if(!units.length) units.push({ra:null,iv:null});
+    units.forEach(u=>{
+      const st=u.iv?(u.iv.status||''):'', box=k=>st===k?'&#9745;':'&#9744;';
+      rows.push(`<tr class="${p.date!==lastDate?'dayStart':''}">${showExam?`<td>${escText(s.eventName||'')}</td>`:''}${C.date?`<td>${p.date}</td>`:''}${C.time?`<td>${p.session}${p.time?'<br>'+p.time:''}</td>`:''}${C.subject?`<td>${exam.subject}</td>`:''}${C.form?`<td>${exam.form}</td>`:''}${C.room?`<td>${u.ra?roomName(u.ra.roomId):'—'}</td>`:''}${C.candidates?`<td>${u.ra?u.ra.studentCount:examCandidatesTotal(s)}</td>`:''}${C.invigilator?`<td>${(u.iv&&u.iv.name)||'—'}</td>`:''}${C.invSig?'<td class="sig"></td>':''}${C.supervisor?`<td>${sv.name||'—'}</td>`:''}${C.supSig?'<td class="sig"></td>':''}${C.present?`<td class="chk">${box('present')}</td>`:''}${C.late?`<td class="chk">${box('late')}</td>`:''}${C.absent?`<td class="chk">${box('absent')}</td>`:''}</tr>`);
+      lastDate=p.date;
     });
   });
   return `<div class="print-page listPage"><h2>Exam Timetable — Summary Register</h2>
-    <table class="examList examRegister"><thead><tr>${multi?'<th>Exam</th>':''}<th>Date</th><th>Time &amp; session</th><th>Subject</th><th>Form</th><th>Room</th><th>Candidates</th><th>Invigilator</th><th class="sig">Invigilator's signature</th><th>Supervisor</th><th class="sig">Supervisor's signature</th><th>Present</th><th>Late</th><th>Absent</th></tr></thead><tbody>${rows.join('')}</tbody></table>${rulesBlockHtml('inv',typesOfEntries(examEntriesSorted()))}</div>`;
+    <table class="examList examRegister"><thead><tr>${head}</tr></thead><tbody>${rows.join('')}</tbody></table>${rulesBlockHtml('inv',typesOfEntries(examEntriesSorted()))}</div>`;
 }
 document.getElementById('printExam').addEventListener('click',()=>{
   if(!examResult && !examEvents.some(e=>e.result)){ alert('Generate the exam timetable first.'); return; }
   const scope=document.getElementById('examPrintScope').value, all=document.getElementById('examPrintEvents').value==='all';
-  openPreview('&#128221; Exam Timetable — Print Preview', ()=>{ const prev=examViewAll; examViewAll=all; try{ return buildExamPrintContent(scope); } finally{ examViewAll=prev; } }, true);
+  openPreview('&#128221; Exam Timetable — Print Preview', ()=>{ const prev=examViewAll, pm=examPrintMode; examViewAll=all; examPrintMode=true; try{ return buildExamPrintContent(scope); } finally{ examViewAll=prev; examPrintMode=pm; } }, true, {cols:examScopeFamily(scope)});
 });
 function formOf(className){
   const s=String(className).trim();
@@ -4783,8 +4845,8 @@ function buildExamPrintContent(scope){
     return [...new Set(exams.map(e=>e.subject))].map(sub=>examListPage(sub+' — Exam timetable', examEntriesSorted((s,e)=>e.subject===sub))).join('');
   }
   const evs=examViewAll?examEvents.filter(e=>e.result):[activeEvent()].filter(x=>x&&x.result);
-  if(evs.length) return evs.map(ev=>`<div class="print-page listPage"><h2>Exam Timetable — ${escText(ev.name)}</h2>${withEvent(ev,()=>buildExamGridTable(null))}${rulesBlockHtml('cand',[ev.type])}</div>`).join('');
-  return `<div class="print-page listPage"><h2>Exam Timetable — All Sessions</h2>${buildExamGridTable(null)}${rulesBlockHtml('cand',[currentExamType()])}</div>`;
+  if(evs.length) return evs.map(ev=>`<div class="print-page listPage"><h2>Exam Timetable — ${escText(ev.name)}</h2>${printGrid(()=>withEvent(ev,()=>buildExamGridTable(null)))}${rulesBlockHtml('cand',[ev.type])}</div>`).join('');
+  return `<div class="print-page listPage"><h2>Exam Timetable — All Sessions</h2>${printGrid(()=>buildExamGridTable(null))}${rulesBlockHtml('cand',[currentExamType()])}</div>`;
 }
 document.getElementById('csvExam').addEventListener('click',()=>{
   if(!examEntries().length){ alert('Generate the exam timetable first.'); return; }
@@ -4814,7 +4876,7 @@ function collectState(){
     nextCurriculumId, nextRoomId, nextBlockId,
     subjectRoster, subjectShortNames, subjectExaminable, teacherShortNames,
     classGroups, nextGroupId, hideBlockLabelsOnPrint, cohortRoster, schoolName, departments,
-    examCandidates, examSubjectSupervisor, examAvoidSameSubject, examSubjectGroup, examPerInvigilator, classShortNames, classGeneratedAt, examGeneratedAt, colorSlots, schoolLogo, academicYear, academicTerm, theme, printListSize, printOrientation, printRulesOnTimetables, examTypeInvigilators, examInstructions, printStyle, examModel:2
+    examCandidates, examSubjectSupervisor, examAvoidSameSubject, examSubjectGroup, examPerInvigilator, classShortNames, classGeneratedAt, examGeneratedAt, colorSlots, schoolLogo, academicYear, academicTerm, theme, printListSize, printOrientation, printRulesOnTimetables, examTypeInvigilators, examInstructions, examPrintCols, printStyle, examModel:2
   };
 }
 let saveTimer=null;
@@ -4862,7 +4924,7 @@ function applyState(st){
   examSubjectGroup=st.examSubjectGroup||{};
   classGeneratedAt=Number(st.classGeneratedAt)||0;
   colorSlots=(st.colorSlots&&st.colorSlots.c)?st.colorSlots:{c:{},s:{}};
-  schoolLogo=st.schoolLogo||''; academicYear=st.academicYear||''; academicTerm=st.academicTerm||''; theme=st.theme||'auto'; printListSize=st.printListSize||'large'; printOrientation=st.printOrientation==='portrait'?'portrait':'landscape'; printRulesOnTimetables=st.printRulesOnTimetables!==false; examTypeInvigilators=st.examTypeInvigilators||{}; examInstructions=st.examInstructions||{};
+  schoolLogo=st.schoolLogo||''; academicYear=st.academicYear||''; academicTerm=st.academicTerm||''; theme=st.theme||'auto'; printListSize=st.printListSize||'large'; printOrientation=st.printOrientation==='portrait'?'portrait':'landscape'; printRulesOnTimetables=st.printRulesOnTimetables!==false; examTypeInvigilators=st.examTypeInvigilators||{}; examInstructions=st.examInstructions||{}; examPrintCols=st.examPrintCols||{};
   if(st.printStyle) printStyle=Object.assign({},printStyle,st.printStyle);
   examGeneratedAt=Number(st.examGeneratedAt)||0;
   classShortNames=st.classShortNames||{};
@@ -4938,7 +5000,7 @@ document.getElementById('newTimetableBtn').addEventListener('click',()=>{
   supervisorAssignments={}; blockedPeriods=[]; examExtras=[]; examSlots=[]; classResult=null; examResult=null;
   examEvents=[]; activeEventId=null; nextEventId=1; nextExamSlotId=1;
   subjectRoster=[]; subjectShortNames={}; subjectExaminable={}; teacherShortNames={}; classGroups=[];
-  examCandidates={}; examSubjectSupervisor={}; examSubjectGroup={}; classShortNames={}; classGeneratedAt=0; examGeneratedAt=0; colorSlots={c:{},s:{}}; examTypeInvigilators={}; examInstructions={};
+  examCandidates={}; examSubjectSupervisor={}; examSubjectGroup={}; classShortNames={}; classGeneratedAt=0; examGeneratedAt=0; colorSlots={c:{},s:{}}; examTypeInvigilators={}; examInstructions={}; examPrintCols={}; examPrintCols={};
   nextCurriculumId=1; nextRoomId=1; nextBlockId=1; nextGroupId=1;
   exams=rebuildExams();
   refreshEverythingAfterLoad('Started a new, empty timetable');
